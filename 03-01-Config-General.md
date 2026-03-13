@@ -22,17 +22,19 @@ boost_mode = "off"
   - Sprint Boost behaves like a simple launcher/pass-through.
   - Uses the built-in Sprint emulator flow.
   - No Sprint Boost feature systems are active.
+  - Feature set: passthrough launch only.
   - This is the default when `boost_mode` is omitted.
 
 - `basic`
   - Enables features that work with the standard Sprint emulator flow.
   - Uses the built-in Sprint emulator flow.
+  - Feature set includes: `global_variables`, `logging`, and `jzintv_flags`.
   - Good first step when you want configuration behavior without advanced enhanced-only systems.
 
 - `enhanced`
   - Enables advanced Sprint Boost systems.
   - Uses the customized enhanced emulator integration.
-  - Used for features such as richer layout/menu/game-info/play-stats workflows that rely on enhanced integration.
+  - Feature set: all `basic` features plus advanced systems such as `display` layouts, `menus`, `input` mapping/hotkeys, `game_info`, `play_stats`, and `cheats`.
 
 If a game does not run well in `enhanced`, switch that game back to `basic` (or `off`) for better stability/performance.
 
