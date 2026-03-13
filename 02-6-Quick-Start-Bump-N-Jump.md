@@ -211,4 +211,4 @@ This pattern is a strong example of combining live memory reads, persistent trac
 
 Continue to the final Quick Start game page:
 
-- [[Quick Start: AD&D - Treasure of Tarmin]]
+- [[02 7 Quick Start AD&D - Treasure of Tarmin]]
