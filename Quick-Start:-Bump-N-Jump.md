@@ -15,15 +15,23 @@ This example combines several Sprint Boost systems in one game:
 - On-screen leaderboards shown in a custom game layout
 - Player-specific visual switching based on whose turn is active
 
-## Bump N Jump game-level config
+## 1) Menu extension
+
+Bump N Jump extends the shared Display menu with a game-specific item:
 
 ```toml
-#-------------MENU-------------
 [menu.menus.display.item9]
 label = "Switch to Leaderboard View"
 action = { command = "switch_layout", layout = "bnj_layout" }
+```
 
-# -------------GAME INFO-------------
+This keeps the base menu intact and adds one game-level action to jump into the custom leaderboard layout.
+
+## 2) game_info values and derived values
+
+Bump N Jump uses `game_info` for both active-player stats and per-player score tracking.
+
+```toml
 [game_info.values.active_player]
 address = "0x01A0"
 decode = "u16"
@@ -75,8 +83,23 @@ transform = { op = "mul", value = 1000 }
 [game_info.derived.p2_score]
 op = "sum"
 terms = ["p2_score_low", "p2_score_thousands"]
+```
 
-# -------------PLAY STATS-------------
+What this is doing:
+
+- `active_player` is decoded from memory, then shifted with `offset = 1` so values line up cleanly as player `1` and `2`.
+- `decode = "u16"` reads a plain 16-bit value.
+- `decode = "lo_bytes_le"` is used for split score values where the low bytes are stored separately in little-endian order.
+- The thousands value is normalized with `transform = { op = "mul", value = 1000 }`.
+- `game_info.derived.*` introduces computed values by combining terms. Here, each final score is rebuilt with `op = "sum"`.
+
+This derived-score pattern is important because Bump N Jump does not store every score as one simple memory value.
+
+## 3) play_stats configuration
+
+The play-stats section persists player totals across sessions.
+
+```toml
 [play_stats]
 enabled = true
 stats_file = "{gv.game_play_stats_path}"
@@ -130,8 +153,26 @@ mode = "amount_increased"
 game_info = "active_player"
 op = "eq"
 value = 2
+```
 
-# -------------DISPLAY-------------
+How to read these entries:
+
+- `enabled = true` turns on stats tracking for this game.
+- `stats_file` points to the per-game persistent stats file path from global variables.
+- `auto_save_quit` and `auto_save_reset` save automatically on quit/reset.
+- `players.p1` and `players.p2` create separate tracked profiles.
+- `save_conditions` avoids saving empty runs (only save when score is greater than 0).
+- `tracked.score` and `tracked.smashed_cars` define what to accumulate.
+- `mode = "amount_increased"` records only positive increases.
+- `update_conditions` routes shared active values to the correct player using `active_player == 1` or `2`.
+
+Result: one set of in-game counters can drive clean per-player persistent history.
+
+## 4) Display layout, leaderboards, and player image switching
+
+The custom layout is defined as the default and combines gameplay with persistent stat visuals.
+
+```toml
 [display]
 default_layout = "bnj_layout"
 
@@ -157,57 +198,10 @@ source = "{gv.assets_images}/bnj_side_p{gi.active_player}.png"
 fallback = "none"
 ```
 
-## 2-player game_info and on-screen stats
+What appears on screen:
 
-The layout reads active-player values and shows them directly on screen:
-
-- active lives
-- active smashed cars
-- active score
-
-It also tracks each player’s own score values (`p1_score`, `p2_score`) so Sprint Boost can separate player history and leaderboard entries cleanly.
-
-## Play stats persisted across sessions
-
-This config enables `play_stats` with autosave on quit and reset, writing to:
-
-- `stats_file = "{gv.game_play_stats_path}"`
-
-Because stats are saved and reloaded, score and smashed-car history persists between play sessions instead of resetting every launch.
-
-## Understanding the play_stats entries
-
-Use this section as a quick reference for what each `play_stats` config part does:
-
-- `enabled = true` turns play-stats tracking on for this game.
-- `stats_file` sets where the game’s persistent stats are stored.
-- `auto_save_quit = true` saves stats automatically when you quit.
-- `auto_save_reset = true` saves stats automatically when you reset.
-- `[play_stats.players.p1]` / `[play_stats.players.p2]` define each tracked player profile and display label.
-- `save_conditions` decides if that player’s session should be saved at all (here: only if their score is greater than 0).
-- `tracked.<name>` defines each metric to track (here: `score` and `smashed_cars`).
-- `game_info = ...` inside a tracked item tells Sprint Boost which live value to watch.
-- `mode = "amount_increased"` means only positive gains are added to the stored total.
-- `update_conditions` filters when a tracked value applies, so stats are only credited to the active player (`active_player == 1` for P1, `== 2` for P2).
-
-In short, this setup watches shared in-game counters, then routes updates to the correct player and persists those totals across sessions.
-
-## Leaderboards on the custom game screen
-
-The default layout is `bnj_layout`, which includes two live leaderboard elements:
-
-- High Scores leaderboard
-- Smashed Cars leaderboard
-
-Both include `p1` and `p2`, so the custom game screen acts as both gameplay view and persistent stat board.
-
-## Active-player image switching
-
-This layout uses a dynamic image source:
-
-- `bnj_side_p{gi.active_player}.png`
-
-As `active_player` changes in memory, Sprint Boost switches the side image automatically so each player gets their own visual when it is their turn.
+- Two leaderboard panels (Score and Smashed Cars), both using persistent `play_stats` data.
+- A dynamic side image that switches with `active_player`, so each player gets their own visual when it is their turn.
 
 ## Why this is useful
 
