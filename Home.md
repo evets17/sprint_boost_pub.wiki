@@ -4,7 +4,7 @@ Sprint Boost provides a way to customize the experience of running Intellivision
 
 ## Disclaimer
 
-I created Sprint Boost to provide capabilities to the Sprint experience that appealed to me.  I am offering this to the community in hopes that others can get some joy from it as well.   It should be considered at best, beta level, and assuredly has bugs and quirks.
+I created Sprint Boost to provide capabilities to the Sprint experience that appeal to me.  I am offering this to the community in hopes that others can get some joy from it as well.   It should be considered at best, beta level, and assuredly has bugs and quirks.
 
 Be aware, Sprint Boost is installed on Sprint Console and replaces the default Sprint `jzintv` emulator entry with a highly customized version.
 
