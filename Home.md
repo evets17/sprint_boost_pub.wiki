@@ -28,10 +28,10 @@ You should have:
 
 ## Start here pages
 
-- [[Installing Sprint Boost]]
-- [[Quick Start]]
-- [[Configuration Overview]]
-- [[Sprint Boost Studio]]
+- [[01 Installing Sprint Boost]]
+- [[02-0 Quick Start]]
+- [[03 Configuration Overview]]
+- [[04 Sprint Boost Studio]]
 
 ## What’s next
 
