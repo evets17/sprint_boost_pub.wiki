@@ -45,4 +45,4 @@ If you want a full cleanup, use Sprint’s full reset approach (**Wipe_All**), f
 
 ## Next step
 
-Continue to [[Quick Start]] for the prepackaged setup and first-run workflow.
+Continue to [[02-0 Quick Start]] for the prepackaged setup and first-run workflow.
