@@ -78,13 +78,19 @@ For list-style settings (especially ordered items), an override usually replaces
 
 Example idea:
 
-- Folder-level hotkeys define a shared set of bindings
-- Game-level hotkeys define a different set for one game
+- Folder-level config defines a layout with multiple `elements`
+- Game-level config wants a different image in that layout
 
 Result:
 
-- The game-level list becomes that game’s active list for the overridden section
-- This is why game-level hotkey customization can fully change behavior for a title
+- The game-level `elements` list becomes the active list for that layout
+- In practice, this means you usually redefine that layout’s full `elements` list for the game
+
+Important practical note:
+
+- For layout `elements`, there is generally not an in-place "change just one property on existing element #N" behavior.
+- Example: if you want to change only one image `source` in an inherited layout, you typically provide the game-level layout `elements` list you want Sprint Boost to use.
+- If you want to avoid replacing a shared layout, another approach is to define a game-specific layout name and switch to it.
 
 > [!TIP]
 > If you only need small game-specific additions, prefer extending known menu/item slots or adding targeted overrides.
