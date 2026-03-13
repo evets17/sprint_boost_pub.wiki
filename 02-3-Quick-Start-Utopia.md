@@ -73,7 +73,7 @@ duration_ms = 0
 
 ## How the 2-player overlay behavior works
 
-`Quick Start: Base` defines a shared overlay hotkey that shows one common layout.
+`Quick Start: Base` defines a shared overlay hotkey that shows one common layout by pressing both bottom action buttons.
 
 Utopia overrides that behavior at the game level:
 
