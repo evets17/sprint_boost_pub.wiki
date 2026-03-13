@@ -42,13 +42,13 @@ Those games will immediately run through Sprint Boost, so they can use boosted c
 
 Use the pages below for game-specific notes and what each example demonstrates:
 
-- [[Quick Start: Base]]
-- [[Quick Start: Pitfall]]
-- [[Quick Start: Utopia]]
-- [[Quick Start: Advanced Dungeons and Dragons]]
-- [[Quick Start: BurgerTime]]
-- [[Quick Start: Bump N Jump]]
-- [[Quick Start: AD&D - Treasure of Tarmin]]
+- [[02-1 Quick Start Base]]
+- [[02-2 Quick Start Pitfall]]
+- [[02-3 Quick Start Utopia]]
+- [[02-4 Quick Start Advanced Dungeons and Dragons]]
+- [[02-5 Quick Start BurgerTime]]
+- [[02-6 Quick Start Bump N Jump]]
+- [[02-7 Quick Start AD&D - Treasure of Tarmin]]
 
 ## Next step
 
