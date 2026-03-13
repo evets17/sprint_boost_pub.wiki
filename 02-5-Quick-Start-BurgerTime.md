@@ -103,5 +103,5 @@ This pattern gives a practical template for lightweight cheats in games where li
 
 Continue to another game example:
 
-- [[Quick Start: Bump N Jump]]
-- [[Quick Start: AD&D - Treasure of Tarmin]]
+- [[02 6 Quick Start Bump N Jump]]
+- [[02 7 Quick Start AD&D - Treasure of Tarmin]]
