@@ -15,7 +15,7 @@ The original Sprint emulator is **not removed**. During install, it is "renamed"
 You should have:
 
 - A Sprint Console
-- A sideload USB drive with your game files
+- A sideload USB drive for updating Sprint and sideloading game files
 - Sprint Boost Quick Start .zip
 
 ## Suggested path for new users
