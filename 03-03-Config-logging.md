@@ -31,6 +31,15 @@ launcher = true
 emulator = true
 ```
 
+## Where logging can be used
+
+Logging settings are available in config processing for:
+
+- `boost_mode = "basic"`
+- `boost_mode = "enhanced"`
+
+They are not relevant in pure passthrough behavior (`boost_mode = "off"`).
+
 ## Main settings
 
 ### `enabled`
