@@ -26,13 +26,17 @@ At a high level, it provides:
 - A pause menu and display submenu available during gameplay
 - Shared global paths for assets, logs, and play stats
 
-### Important shared pause control
+### Important input controls
 
-Quick Start uses the **5 + lower-right action button** combo to pause gameplay:
+Quick Start includes two shared control behaviors available across games:
 
-- `C1_5 + C1_ACTION_RIGHT` or `C2_5 + C2_ACTION_RIGHT`
+- **Pause + menu:** press `5 + lower-right action`  
+	- `C1_5 + C1_ACTION_RIGHT` or `C2_5 + C2_ACTION_RIGHT`
+	- This pauses gameplay and brings up the configured pause menu.
 
-When pause is triggered, the configured pause menu is shown.
+- **Controller overlay:** press **lower-left + lower-right action** together  
+	- `C1_ACTION_LEFT + C1_ACTION_RIGHT` or `C2_ACTION_LEFT + C2_ACTION_RIGHT`
+	- This shows the temporary overlay while held, then hides it when released.
 
 ## 1) Base mode
 
