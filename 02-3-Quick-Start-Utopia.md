@@ -13,6 +13,7 @@ Utopia introduces three key Sprint Boost concepts:
 - Using `game_info` values in real time (`p1_money`, `p2_money`)
 - Creating a better 2-player aid experience with player-specific overlay hotkeys
 - Using `{gi.*}` substitutions with image fallback to change helper visuals between title/terms and in-game states
+- Overriding the default display to 16:9
 
 ## Utopia game-level config
 
