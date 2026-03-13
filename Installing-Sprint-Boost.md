@@ -23,8 +23,8 @@ You use that inner `update.zip` with Sprint Console’s normal update process.
 1. Download `Sprint Boost Quick Start.zip`.
 2. Open it and extract the included `update.zip`.
 3. Copy `update.zip` to the root of USB Drive you use for Sprint Console updates.
-[!TIP]
-If the USB is the same drive you use for sideload games, add the boosted folder from `Sprint Boost Quick Start.zip` at this time as well.
+	> 💡
+	> If the USB is the same drive you use for sideload games, add the boosted folder from `Sprint Boost Quick Start.zip` at this time as well.
 4. Run Sprint Console’s official update process using that `update.zip`.
 
 Reminder, after update, remove or rename the update.zip file on the USB to prevent the update from running on each boot up.
