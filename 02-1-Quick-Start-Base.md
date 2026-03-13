@@ -395,9 +395,9 @@ action = { command = "switch_layout", layout = "old_tv" }
 
 Continue with game-specific Quick Start pages to see what each example adds on top of this base:
 
-- [[Quick Start: Pitfall]]
-- [[Quick Start: Utopia]]
-- [[Quick Start: Advanced Dungeons and Dragons]]
-- [[Quick Start: BurgerTime]]
-- [[Quick Start: Bump N Jump]]
-- [[Quick Start: AD&D - Treasure of Tarmin]]
+- [[02 2 Quick Start Pitfall]]
+- [[02 3 Quick Start Utopia]]
+- [[02 4 Quick Start Advanced Dungeons and Dragons]]
+- [[02 5 Quick Start BurgerTime]]
+- [[02 6 Quick Start Bump N Jump]]
+- [[02 7 Quick Start AD&D - Treasure of Tarmin]]
