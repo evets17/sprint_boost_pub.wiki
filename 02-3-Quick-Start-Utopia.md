@@ -114,7 +114,7 @@ It also shows a simple way to drive visual changes from game memory values.
 
 Continue to another game example:
 
-- [[Quick Start: Advanced Dungeons and Dragons]]
-- [[Quick Start: BurgerTime]]
-- [[Quick Start: Bump N Jump]]
-- [[Quick Start: AD&D - Treasure of Tarmin]]
+- [[02 4 Quick Start Advanced Dungeons and Dragons]]
+- [[02 5 Quick Start BurgerTime]]
+- [[02 6 Quick Start Bump N Jump]]
+- [[02 7 Quick Start AD&D - Treasure of Tarmin]]
