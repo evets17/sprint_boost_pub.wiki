@@ -119,6 +119,6 @@ Use these pages for each config system:
 
 If you are unsure where to begin, start with:
 
-- [[03 01 Config General]]
+- [[02 1 Quick Start Base]] (working examples in action)
 
 Then continue through the pages in order.
