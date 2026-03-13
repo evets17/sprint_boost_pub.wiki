@@ -1,4 +1,4 @@
-[Home](Home)
+- [Home](Home)
 - [Installing Sprint Boost](00 Installing Sprint Boost)
 - [Quick Start](02-0 Quick Start)
 	- [Quick Start - Main](02-0 Quick Start)
