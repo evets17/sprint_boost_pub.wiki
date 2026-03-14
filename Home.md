@@ -30,7 +30,7 @@ You should have:
 
 - [[01 Installing Sprint Boost]]
 - [[02-0 Quick Start]]
-- [[03 Configuration Overview]]
+- [[03 00 Configuration Overview]]
 - [[04 Sprint Boost Studio]]
 
 ## What’s next
