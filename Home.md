@@ -20,7 +20,7 @@ You should have:
 
 ## Suggested path for new users
 
-1. Download and extract the Quick Start.zip from <TBD> 
+1. Download and extract the Quick Start.zip from (https://github.com/evets17/sprint_boost_pub/releases/latest) 
 2. Perform Sprint's update process using the Quick Start's update.zip to load Sprint Boost onto your console.
 2. Add the Quick Start's `boosted` folder to your sideload USB drive to see working examples immediately.
 3. Learn how configuration files are found and merged.
