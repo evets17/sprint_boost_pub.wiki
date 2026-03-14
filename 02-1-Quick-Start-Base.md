@@ -89,7 +89,7 @@ The base display section sets shared defaults, then defines multiple layout choi
 ```toml
 [display]
 background_color = "#313131"
-vsync = false # see better fps with false, if see tearing or stuttering, try setting to true
+vsync = true # see better fps with false, if see tearing or stuttering, try setting to true
 ```
 
 ### Fullscreen 4:3 layout
@@ -240,7 +240,7 @@ C0_RESET = false
 
 The base file defines hotkeys for quit/reset, pause, and temporary overlay display.
 
-### C2 5 + top action: long press Quit, short press Reset
+### C1 and C2 5 + top action: long press Quit, short press Reset
 
 This combo uses press duration:
 
@@ -252,6 +252,13 @@ This combo uses press duration:
 These bindings pause gameplay on release. This is the shared quick-pause control used across games.
 
 ```toml
+[[input.hotkeys.binding]]
+keys = ["C1_5", "C1_ACTION_TOP" ]
+on_press = { command = "emulator_command", value = "QUIT" }
+on_short_release = { command = "emulator_command", value = "RESET" }
+menu_enabled = true
+duration_ms = 2500
+
 [[input.hotkeys.binding]]
 keys = ["C2_5", "C2_ACTION_TOP" ]
 on_press = { command = "emulator_command", value = "QUIT" }
