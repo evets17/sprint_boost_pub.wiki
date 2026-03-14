@@ -280,4 +280,4 @@ This profile is a full example of using Sprint Boost as an in-game companion sys
 
 Quick Start game pages are now complete. Continue with broader docs from:
 
-- [[Configuration Overview]]
+- [[03 00 Configuration Overview]]
