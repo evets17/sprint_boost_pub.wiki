@@ -106,6 +106,90 @@ A simple, reliable way to work:
 4. Override only the sections that must be different
 5. Test on Sprint, then refine
 
+## Troubleshooting common config mistakes
+
+### 1) Wrong letter case in string values
+
+Many string settings are case-sensitive and must use documented lowercase values.
+
+Example (fails):
+
+```toml
+[[display.layouts.fullscreen.elements]]
+type = "game"
+x = "center"
+y = "center"
+width = 960
+height = 720
+aspect = "Force_4x3"
+```
+
+Why it fails:
+
+- `aspect` expects lowercase values like `force_4x3`, `force_16x9`, `maintain`, etc.
+- `"Force_4x3"` has an uppercase `F`, so it is not a valid value.
+
+Correct:
+
+```toml
+aspect = "force_4x3"
+```
+
+### 2) Invalid boolean style
+
+TOML booleans must be lowercase:
+
+- valid: `true`, `false`
+- invalid: `True`, `False`, `TRUE`, `FALSE`
+
+### 3) Token typo in substitutions
+
+Token names are exact. A small typo leaves the value unresolved.
+
+- valid example: `{gv.assets_images}`
+- common typo: `{gv.asset_images}`
+
+If a path/text value does not resolve as expected, double-check token spelling first.
+
+### 4) Top-level setting accidentally placed inside a table
+
+In TOML, after you open a table (for example `[global_variables]`), following keys are treated as part of that table until another table header is declared.
+
+Example (problem):
+
+```toml
+[global_variables]
+assets_path = "{usb_mount}/boosted/.boost_assets"
+assets_fonts = "{assets_path}/fonts"
+assets_images = "{assets_path}/images"
+assets_palettes = "{assets_path}/palettes"
+game_play_stats_path = "{usb_mount}/boosted/.play_stats/{game_file}.boostats.jsonl"
+game_log_path = "{usb_mount}/boosted/.logs/{game_file}.log"
+
+boost_mode = "enhanced"
+```
+
+Why this is a problem:
+
+- `boost_mode` is a top-level setting, not a `global_variables` entry.
+- In this position, TOML treats it as `global_variables.boost_mode`.
+
+Correct approach:
+
+- Put top-level settings (like `boost_mode`) before table blocks.
+
+```toml
+boost_mode = "enhanced"
+
+[global_variables]
+assets_path = "{usb_mount}/boosted/.boost_assets"
+assets_fonts = "{assets_path}/fonts"
+assets_images = "{assets_path}/images"
+assets_palettes = "{assets_path}/palettes"
+game_play_stats_path = "{usb_mount}/boosted/.play_stats/{game_file}.boostats.jsonl"
+game_log_path = "{usb_mount}/boosted/.logs/{game_file}.log"
+```
+
 ## Configuration system pages
 
 Use these pages for each config system:
