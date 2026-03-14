@@ -54,4 +54,4 @@ Use the pages below for game-specific notes and what each example demonstrates:
 
 Try out the boosted games on your Sprint, consult the Quick Start game pages listed above for explanations of configurations used. 
 
-For more on configurations, continue to [[Configuration Overview]].
+For more on configurations, continue to [[03 00 Configuration Overview]].
