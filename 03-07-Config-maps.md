@@ -86,6 +86,34 @@ Maps support a few token styles:
 
 For Sprint-focused config, aliases are usually easiest to read and maintain.
 
+### Full alias reference (usable in maps and hotkeys)
+
+These aliases can be used in both `input.maps` and `input.hotkeys.binding.keys`.
+
+Controller 1 keypad + actions:
+
+- `C1_1`, `C1_2`, `C1_3`, `C1_4`, `C1_5`, `C1_6`, `C1_7`, `C1_8`, `C1_9`
+- `C1_0`, `C1_CLEAR`, `C1_ENTER`
+- `C1_ACTION_TOP`, `C1_ACTION_LEFT`, `C1_ACTION_RIGHT`
+
+Controller 1 disc directions:
+
+- `C1_N`, `C1_NE`, `C1_E`, `C1_SE`, `C1_S`, `C1_SW`, `C1_W`, `C1_NW`
+
+Controller 2 keypad + actions:
+
+- `C2_1`, `C2_2`, `C2_3`, `C2_4`, `C2_5`, `C2_6`, `C2_7`, `C2_8`, `C2_9`
+- `C2_0`, `C2_CLEAR`, `C2_ENTER`
+- `C2_ACTION_TOP`, `C2_ACTION_LEFT`, `C2_ACTION_RIGHT`
+
+Controller 2 disc directions:
+
+- `C2_N`, `C2_NE`, `C2_E`, `C2_SE`, `C2_S`, `C2_SW`, `C2_W`, `C2_NW`
+
+System alias:
+
+- `C0_RESET` (physical Sprint reset/debug key)
+
 ## Directional input note (Sprint controller)
 
 Sprint controllers physically send 8 directional inputs.
