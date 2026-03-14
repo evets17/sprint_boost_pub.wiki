@@ -97,29 +97,40 @@ Because draw order is top-to-bottom, this renders as:
 
 ## Common element types
 
+Shared properties for all element types:
+
+- `x`, `y` (position)
+- `width`, `height` (size)
+- `alpha` (opacity, `0.0..1.0`)
+
+See **Positioning guide** and **Sizing guide** below for valid formats.
+
 ### `type = "game"`
 
 Draws the game view.
 
-Typical fields:
+Properties:
 
-- `x`, `y`
-- `width`, `height`
-- `aspect`
-- `alpha`
+- `aspect` (string, default `maintain`)
+	- Controls how the game framebuffer fits inside the element box.
+	- Common values: `maintain`, `stretch`, `force_4x3`, `force_16x9`, `integer_scale`.
 
 ### `type = "image"`
 
 Draws an image file (overlay, frame, guide art, etc.).
 
-Typical fields:
+Properties:
 
-- `source`
-- `fallback`
-- `x`, `y`
-- `width`, `height`
-- `scaling`
-- `alpha`
+- `source` (string, required)
+	- Primary image path.
+	- Supports substitutions like `{game_folder}`, `{game_file}`, `{game_file_ext}`, `{gv.<key>}`.
+- `fallback` (string, optional)
+	- Used if `source` cannot be loaded.
+	- Use `"none"` to disable fallback.
+- `scaling` (string, default `fit`)
+	- `none`, `fit`, `fill`, `stretch`.
+- `blend` (string, default `normal`)
+	- `normal`, `multiply`, `add`, `overlay`.
 
 Supported image formats:
 
@@ -134,26 +145,46 @@ Practical recommendation:
 
 Draws text values (for example game info or tracked stats).
 
-Typical fields:
+Properties:
 
-- `text`
-- `x`, `y`
-- `width`, `height`
-- `color`
-- `size`
-- `align`
+- `text` (string, required)
+	- Rendered label content.
+	- Supports substitutions (for example `{gi.score}`, `{ps.p1.score}`).
+- `color` (string, default `#FFFFFF`)
+	- `#RRGGBB` or `#RRGGBBAA`.
+- `size` (u32, default `24`)
+	- Text pixel size.
+- `align` (string, default `left`)
+	- `left`, `center`, `right`.
 
 ### `type = "leaderboard"`
 
 Draws leaderboard entries from play stats.
 
-Typical fields:
+Properties:
 
-- `play_stat`
-- `order`
-- `header`
-- `include_players`
-- `x`, `y`, `width`, `height`
+- `play_stat` (string, required)
+	- Tracked stat key from `play_stats.players.<player>.tracked.<stat_key>`.
+- `order` (string, default `desc`)
+	- `desc` or `asc`.
+- `header` (string, optional)
+	- Header label text.
+	- If blank, runtime uses `play_stat`.
+- `include_players` (array of strings, optional)
+	- Filters current-session overlay rows only.
+- `background_color` (string, default `#FFFFFF`)
+	- `#RRGGBB` or `#RRGGBBAA`.
+	- Use alpha `00` for transparent panel background (for example `#00000000`).
+- `historical_color` (string, default `#000000`)
+	- Text color for historical rows.
+- `current_color` (string, default `#1A1DAF`)
+	- Text color for current-session rows.
+- `header_color` (string, default `#000000`)
+	- Text color for header.
+- `font_size` (string, default `normal`)
+	- Presets: `small`, `normal`, `large`.
+	- Also supports percent scaling string (for example `"125%"`) relative to `normal`.
+	- Percent values are normalized/clamped to `50%..300%`.
 
 ## Positioning guide
 
