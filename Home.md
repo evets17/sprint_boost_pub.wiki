@@ -35,4 +35,4 @@ You should have:
 
 ## What’s next
 
-If you are installing for the first time, go to [[Installing Sprint Boost]].
+If you are installing for the first time, go to [[01 Installing Sprint Boost]].
