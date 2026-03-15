@@ -112,7 +112,16 @@ Practical effect:
 - Game-level hotkeys can replace inherited combo behavior
 - Same combo defined later overrides earlier definition
 
-To disable an inherited combo, redefine that combo with no actions.
+To disable an inherited combo, redefine that combo with the same `keys` and no actions.
+
+Example (disable inherited hold-to-show secondary overlay because those lower action buttons interfere with gameplay for a given game):
+
+```toml
+[[input.hotkeys.binding]]
+keys = ["C1_ACTION_LEFT", "C1_ACTION_RIGHT"]
+```
+
+This keeps the combo reserved in this config layer but removes inherited actions for that combo.
 
 ## Hotkeys vs open menu navigation
 
