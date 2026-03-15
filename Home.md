@@ -18,6 +18,8 @@ You should have:
 - A sideload USB drive for updating Sprint and sideloading game files
 - Sprint Boost Quick Start .zip
 
+Also, you need to be comfortable with idea of replacing the stock emulator on your Sprint with this custom one.  
+
 ## Suggested path for new users
 
 1. Download and extract the Quick Start.zip from (https://github.com/evets17/sprint_boost_pub/releases/latest) 
