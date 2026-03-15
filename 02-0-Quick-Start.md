@@ -20,7 +20,7 @@ All supporting files for the examples are already included.
 
 ## ROM naming requirement
 
-When you add ROM files, keep filenames consistent with the game files expected by the Sprint nameing.
+When you add ROM files, keep filenames consistent with the game files expected by the Sprint naming.
 
 If filenames do not match the expected names, the example setup may not launch or may not apply as intended.
 
