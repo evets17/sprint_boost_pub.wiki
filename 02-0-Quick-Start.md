@@ -9,6 +9,7 @@ Quick Start is included to:
 ## What is included
 
 The `Sprint Boost Quick Start.zip` package contains a folder named `boosted`.
+The Quick Start zip can be found on the [releases page](https://github.com/evets17/sprint_boost_pub/releases/latest)
 
 Inside `boosted` are several game files and assets with Sprint Boost customizations already prepared to demonstrate different features.
 
