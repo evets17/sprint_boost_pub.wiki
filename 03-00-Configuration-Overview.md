@@ -190,6 +190,29 @@ game_play_stats_path = "{usb_mount}/boosted/.play_stats/{game_file}.boostats.jso
 game_log_path = "{usb_mount}/boosted/.logs/{game_file}.log"
 ```
 
+### 5) Repeating table qualifier inside an already-open table
+
+After you declare a table like `[display]`, keys in that block should use local names (for example `default_layout`), not fully qualified names.
+
+Example (problem):
+
+```toml
+[display]
+display.default_layout = "tc_layout"
+```
+
+Why this is a problem:
+
+- Inside `[display]`, the key should be `default_layout`.
+- Writing `display.default_layout` inside that same block creates the wrong nested path.
+
+Correct:
+
+```toml
+[display]
+default_layout = "tc_layout"
+```
+
 ## Configuration system pages
 
 Use these pages for each config system:
