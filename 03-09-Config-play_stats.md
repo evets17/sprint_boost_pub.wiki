@@ -24,7 +24,7 @@ If it can be represented through `game_info`, it can usually be tracked by `play
 Key benefits:
 
 - **Persistence**: keep tracked records between sessions
-- **Leaderboards**: display ranked historical values
+- **Leaderboards**: display ranked historical values.  play_stats is a pre-requisite for the leaderboards layout element.
 - **Dynamic display layouts**: show tracked values in custom overlays/screens
 - **Realtime display values**: show current tracked session values live
 
@@ -207,6 +207,7 @@ In practice, most tracked keys are game-specific because they depend on each gam
 - Add additional stats one at a time.
 - Use high score as a starter pattern, then expand into game-specific metrics.
 - Use manual save for intentional persistence workflows.
+- You can manually edit the play_stats save file's player_label attribute if wanting to put a person's identifier on a particular stat, then that name will display in leaderboard if not too long.
 
 ## Next step
 
