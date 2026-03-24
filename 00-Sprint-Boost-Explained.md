@@ -6,6 +6,9 @@ Sprint Boost configurations allow for the following:
 * Set jzintv flags at a folder or game level
 * Define Hotkeys for actions like Pause, Reset, Quit, among other Sprint Boost actions.
 * Configure different screen layouts, size the game window, add other graphics to display.
+
+<img width="640" height="400" alt="image" src="https://github.com/user-attachments/assets/65f82d3e-ad89-4924-ad98-7e7de7f99dab" />
+
 * In game layout switching.
 * Popup layouts let you show controller overlay images or other game aids in a quick glance mode.
 * Use real-time game information to alter what is displayed on screen, so game information outside the game.
