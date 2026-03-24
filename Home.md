@@ -1,6 +1,6 @@
 Welcome to Sprint Boost.
 
-Sprint Boost provides a way to customize the experience of running Intellivision games on Sprint Console with a configuration driven approach. You can start with defaults, then add only the options you care about.
+Sprint Boost provides a way to customize the experience of running Intellivision games on Sprint Console with a configuration driven approach. You can start with defaults, then add only the options you care about.  To learn more see [[00 Sprint Boost Explained]]
 
 ## Disclaimer
 
