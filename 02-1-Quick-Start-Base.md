@@ -30,8 +30,8 @@ At a high level, it provides:
 
 Quick Start includes two shared control behaviors available across games:
 
-- **Pause + menu:** press `5 + lower-right action`  
-	- `C1_5 + C1_ACTION_RIGHT` or `C2_5 + C2_ACTION_RIGHT`
+- **Pause + menu:** press `5 + lower-left action`  
+	- `C1_5 + C1_ACTION_LEFT` or `C2_5 + C2_ACTION_LEFT`
 	- This pauses gameplay and brings up the configured pause menu.
 
 - **Controller overlay:** press **lower-left + lower-right action** together  
@@ -89,7 +89,6 @@ The base display section sets shared defaults, then defines multiple layout choi
 ```toml
 [display]
 background_color = "#313131"
-vsync = true # see better fps with false, if see tearing or stuttering, try setting to true
 ```
 
 ### Fullscreen 4:3 layout
@@ -212,6 +211,8 @@ mapping = "default"
 
 [input.maps.default]
 C0_RESET = false
+C1_ACTION_LEFT = { modify_key = "C1_5", modify_map_to = false} # don't send C1_ACTION_LEFT to game if C1_5 is pressed 
+C2_ACTION_LEFT = { modify_key = "C2_5", modify_map_to = false} # don't send C2_ACTION_LEFT to game if C2_5 is pressed
 ```
 
 It also includes an optional `run_and_gun` map that uses a controller remap technique: most Controller 1 keypad inputs are mapped to Controller 2 inputs.
@@ -266,17 +267,18 @@ on_short_release = { command = "emulator_command", value = "RESET" }
 menu_enabled = true
 duration_ms = 2500
 
+# Set Pause to keypad 5 + Action Left
 [[input.hotkeys.binding]]
-keys = ["C2_5", "C2_ACTION_RIGHT" ]
-on_release = { command = "emulator_command", value = "PAUSE" }
+keys = ["C2_5", "C2_ACTION_LEFT" ]
+on_release = { command = "emulator_command", value = "PAUSE" } # Use on_release for pause
 menu_enabled = false
-duration_ms = 200
+duration_ms = 0
 
 [[input.hotkeys.binding]]
-keys = ["C1_5", "C1_ACTION_RIGHT" ]
-on_release = { command = "emulator_command", value = "PAUSE" }
+keys = ["C1_5", "C1_ACTION_LEFT" ]
+on_release = { command = "emulator_command", value = "PAUSE" } # Use on_release for pause
 menu_enabled = false
-duration_ms = 200
+duration_ms = 0
 ```
 
 ### Hold both bottom action buttons: show temporary overlay
