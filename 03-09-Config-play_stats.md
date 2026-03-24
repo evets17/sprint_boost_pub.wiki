@@ -92,6 +92,10 @@ You can persist stats with:
 
 This gives you flexible control over when data is written.
 
+You can also save when a configured session trigger fires:
+
+- `play_stats.session_triggers.auto_save = true`
+
 ## Sessions and reset behavior
 
 `play_stats` tracks values within a play-stats session.
@@ -105,6 +109,44 @@ Reset caveat:
 
 - If a reset happens outside Sprint Boost control flow (for example through an emulator-side `kbdhackfile` reset hotkey), Sprint Boost does not reliably know a reset occurred.
 - In that case, play-stats session values may not be cleared at that moment.
+
+## Session triggers (optional)
+
+Use `session_triggers` when a game has a natural run-ending moment that does not always use emulator reset.
+
+Common example: end the play-stats session when lives change to `0`.
+
+```toml
+[play_stats.session_triggers]
+auto_save = true
+
+[play_stats.session_triggers.game_over]
+game_info = "p1_lives"
+trigger = { mode = "changes_to", value = 0 }
+```
+
+What this does:
+
+- Watches a `game_info` value.
+- Fires when that value changes to the target.
+- Starts a new play-stats session so the next run begins fresh.
+- If `auto_save = true`, saves immediately when it fires.
+
+Optional conditions:
+
+```toml
+[[play_stats.session_triggers.game_over.conditions]]
+game_info = "p2_lives"
+op = "eq"
+value = 0
+```
+
+In plain terms, the trigger only fires when all conditions are true at that moment.
+
+Practical notes:
+
+- `changes_to` is edge-based: first observed value does not fire.
+- The watched value must leave the target and come back before the same trigger can fire again.
 
 ## Tracked modes (full supported list)
 
@@ -146,6 +188,13 @@ You can define more than one save condition for a player.
 
 When multiple conditions are defined, all conditions must pass for that player record to be saved.
 
+Each condition uses one source:
+
+- `game_info = "..."` checks a live `game_info` value.
+- `play_stat = "..."` checks that player's tracked play-stats value.
+
+Use one source per condition entry (do not combine both in the same entry).
+
 ```toml
 [[play_stats.players.p1.save_conditions]]
 game_info = "p1_score"
@@ -154,6 +203,17 @@ value = 0
 ```
 
 Meaning: only save when score is greater than 0.
+
+Example using a tracked play stat:
+
+```toml
+[[play_stats.players.p1.save_conditions]]
+play_stat = "score"
+op = "gt"
+value = 0
+```
+
+Meaning: only save when the tracked `score` stat is greater than 0.
 
 ## Update conditions (optional)
 
