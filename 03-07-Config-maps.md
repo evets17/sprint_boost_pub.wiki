@@ -55,6 +55,54 @@ Common value meanings:
 - string value: remap to another token
 - `false`: block/drop input forwarding
 - `true`: explicit passthrough/no remap
+- object value: conditional mapping with modifier-key behavior
+
+## Modifier-key mappings (object form)
+
+You can make one button/key act differently while another button/key is being held.
+
+Think of this like a temporary "shift" button for controller inputs:
+
+- normal behavior when the modifier is not held
+- alternate behavior while the modifier is held
+
+Object fields:
+
+- `map_to`: normal behavior
+- `modify_key`: the key/button you hold as the modifier
+- `modify_map_to`: alternate behavior while the modifier is held
+
+Defaults:
+
+- missing `map_to` defaults to `true` (passthrough)
+- missing `modify_map_to` defaults to `true` (passthrough)
+- missing/invalid `modify_key` means only normal behavior (`map_to`) is used
+
+Latching behavior:
+
+- Sprint Boost decides normal vs alternate behavior at press time (DOWN).
+- That choice stays fixed until you release that same key/button.
+- Release (UP) follows the same path chosen at press time.
+
+Example:
+
+```toml
+[input]
+mapping = "default"
+
+[input.maps.default]
+# Base: C2_ACTION_LEFT -> C2_4
+# While C2_5 is held: block C2_ACTION_LEFT
+C2_ACTION_LEFT = { map_to = "C2_4", modify_key = "C2_5", modify_map_to = false }
+
+# Base: passthrough (map_to defaults true)
+# While C2_5 is held: remap C2_ACTION_RIGHT -> C2_6
+C2_ACTION_RIGHT = { modify_key = "C2_5", modify_map_to = "C2_6" }
+
+# Base: remap C1_ENTER -> C0_RESET
+# While C1_ACTION_TOP is held: passthrough (modify_map_to defaults true)
+C1_ENTER = { map_to = "C0_RESET", modify_key = "C1_ACTION_TOP" }
+```
 
 ## Common remap pattern
 
