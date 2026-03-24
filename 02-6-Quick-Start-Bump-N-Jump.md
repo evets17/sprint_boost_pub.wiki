@@ -12,7 +12,8 @@ This example combines several Sprint Boost systems in one game:
 
 - 2-player `game_info` tracking (active player, lives, score, smashed cars)
 - `play_stats` persistence across game sessions
-- On-screen leaderboards shown in a custom game layout
+- Session-triggered play-stats rollovers when a game-over condition is detected
+- On-screen leaderboards shown in a custom game layout (Score, Track Reached, Smashed)
 - Player-specific visual switching based on whose turn is active
 
 ## 1) Menu extension
@@ -57,6 +58,18 @@ transform = { op = "mul", value = 1000 }
 [game_info.derived.active_score]
 op = "sum"
 terms = ["active_score_low", "active_score_thousands"]
+
+[game_info.values.active_track_number]
+address = "0x0167"
+decode = "u16"
+
+[game_info.values.p1_lives]
+address = "0x01A3"
+decode = "u16"
+
+[game_info.values.p2_lives]
+address = "0x01AD"
+decode = "u16"
 
 [game_info.values.p1_score_low]
 address = "0x01A9"
@@ -106,6 +119,27 @@ stats_file = "{gv.game_play_stats_path}"
 auto_save_quit = true
 auto_save_reset = true
 
+[play_stats.session_triggers]
+auto_save = true
+
+[play_stats.session_triggers.p1_game_over]
+game_info = "p1_lives"
+trigger = { mode = "changes_to", value = 0 }
+
+[[play_stats.session_triggers.p1_game_over.conditions]]
+game_info = "p2_lives"
+op = "eq"
+value = 0
+
+[play_stats.session_triggers.p2_game_over]
+game_info = "p2_lives"
+trigger = { mode = "changes_to", value = 0 }
+
+[[play_stats.session_triggers.p2_game_over.conditions]]
+game_info = "p1_lives"
+op = "eq"
+value = 0
+
 [play_stats.players.p1]
 label = "P1"
 
@@ -126,6 +160,14 @@ value = 1
 game_info = "active_smashed_cars"
 mode = "amount_increased"
 [[play_stats.players.p1.tracked.smashed_cars.update_conditions]]
+game_info = "active_player"
+op = "eq"
+value = 1
+
+[play_stats.players.p1.tracked.track_number]
+game_info = "active_track_number"
+mode = "peak"
+[[play_stats.players.p1.tracked.track_number.update_conditions]]
 game_info = "active_player"
 op = "eq"
 value = 1
@@ -153,6 +195,14 @@ mode = "amount_increased"
 game_info = "active_player"
 op = "eq"
 value = 2
+
+[play_stats.players.p2.tracked.track_number]
+game_info = "active_track_number"
+mode = "peak"
+[[play_stats.players.p2.tracked.track_number.update_conditions]]
+game_info = "active_player"
+op = "eq"
+value = 2
 ```
 
 How to read these entries:
@@ -160,10 +210,13 @@ How to read these entries:
 - `enabled = true` turns on stats tracking for this game.
 - `stats_file` points to the per-game persistent stats file path from global variables.
 - `auto_save_quit` and `auto_save_reset` save automatically on quit/reset.
+- `session_triggers` rolls to a new play-stats session when either player's lives change to `0` and the other player's lives are also `0`.
+- `session_triggers.auto_save = true` saves the finished session before rollover.
 - `players.p1` and `players.p2` create separate tracked profiles.
 - `save_conditions` avoids saving empty runs (only save when score is greater than 0).
-- `tracked.score` and `tracked.smashed_cars` define what to accumulate.
+- `tracked.score`, `tracked.smashed_cars`, and `tracked.track_number` define what to accumulate.
 - `mode = "amount_increased"` records only positive increases.
+- `mode = "peak"` for `track_number` preserves the highest track reached in that session.
 - `update_conditions` routes shared active values to the correct player using `active_player == 1` or `2`.
 
 Result: one set of in-game counters can drive clean per-player persistent history.
@@ -187,6 +240,13 @@ include_players = ["p1", "p2"]
 
 [[display.layouts.bnj_layout.elements]]
 type = "leaderboard"
+play_stat = "track_number"
+order = "desc"
+header = "Track Reached"
+include_players = ["p1", "p2"]
+
+[[display.layouts.bnj_layout.elements]]
+type = "leaderboard"
 play_stat = "smashed_cars"
 order = "desc"
 header = "Smashed"
@@ -194,13 +254,13 @@ include_players = ["p1", "p2"]
 
 [[display.layouts.bnj_layout.elements]]
 type = "image"
-source = "{gv.assets_images}/bnj_side_p{gi.active_player}.png"
+source = "{gv.assets_images}/bnj/bnj_p{gi:active_player}.png"
 fallback = "none"
 ```
 
 What appears on screen:
 
-- Two leaderboard panels (Score and Smashed Cars), both using persistent `play_stats` data.
+- Three leaderboard panels (Score, Track Reached, and Smashed), all using persistent `play_stats` data.
 - A dynamic side image that switches with `active_player`, so each player gets their own visual when it is their turn.
 
 ## Why this is useful
