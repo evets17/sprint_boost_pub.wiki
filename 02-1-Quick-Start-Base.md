@@ -22,7 +22,7 @@ This base file sets shared behavior that all games in boosted folder can use.
 At a high level, it provides:
 
 - Multiple display layouts (4:3, 16:9, overlay views, and old TV view)
-- Shared hotkeys for pause, reset, quit, and temporary overlay display
+- Shared hotkeys for pause, reset, quit, and 'quick-glance' overlay display
 - A pause menu and display submenu available during gameplay
 - Shared global paths for assets, logs, and play stats
 
