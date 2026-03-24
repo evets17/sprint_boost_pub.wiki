@@ -8,7 +8,7 @@ Installing Sprint Boost replaces the console’s active `jzintv` with Sprint Boo
 
 The default emulator is not deleted. It is preserved as `jzintv_sprint`.
 
-The provided `jzintv_sprint` in the package is the **jzintv 1.2 rev2 Alpha** version.
+The provided `jzintv_sprint` in the package is the **jzintv 1.2 rev3 Alpha** version.
 
 ## Files you need
 
