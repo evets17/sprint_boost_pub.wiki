@@ -46,7 +46,7 @@ alpha = 1.0
 
 [[display.layouts.adnd_portal.elements]]
 type = "image"
-source = "{gv.assets_images}/adnd_border.png"
+source = "{gv.assets_images}/adnd/adnd_border.png"
 fallback = "none"
 x = 0
 y = 0
@@ -58,8 +58,8 @@ alpha = 1.0
 
 [[display.layouts.adnd_portal.elements]]
 type = "image"
-source = "{gv.assets_images}/adnd_arrow_{gi:arrow_count}.png"
-fallback = "{gv.assets_images}/adnd_arrow_12plus.png"
+source = "{gv.assets_images}/adnd/adnd_arrow_{gi:arrow_count}.png"
+fallback = "{gv.assets_images}/adnd/adnd_arrow_12plus.png"
 x = 390
 y = 40
 width = 320
