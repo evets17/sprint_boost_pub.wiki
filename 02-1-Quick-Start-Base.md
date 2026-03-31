@@ -1,54 +1,50 @@
 # Quick Start: Base
 
-This page explains what is defined in the folder-level Quick Start config:
+This page explains the shared folder-level config in:
 
 - `{usb_root}\boosted\boost.toml`
 
+This is the base setup that other game-specific configs build on top of.
+
 ## Scope of this file
 
-This `boost.toml` is a **folder-level** config.
+This `boost.toml` is a folder-level config.
 
-That means settings here apply to:
+That means it applies to:
 
 - all games directly inside `boosted`
 - all games inside subfolders under `boosted`
 
-More specific configs (for example, game-level files) can still override values when needed.
+More specific configs can still override it later.
 
-## What this base config includes
+For example:
 
-This base file sets shared behavior that all games in boosted folder can use.
+- a game-specific `Thunder Castle_boost.toml` can change the default layout for that one game
+- a subfolder `boost.toml` can change behavior for everything inside that subfolder
 
-At a high level, it provides:
+## What this base config gives you
 
-- Multiple display layouts (4:3, 16:9, overlay views, and old TV view)
-- Shared hotkeys for pause, reset, quit, and 'quick-glance' overlay display
-- A pause menu and display submenu available during gameplay
-- Shared global paths for assets, logs, and play stats
+At a high level, this base file provides:
 
-### Important input controls
+- shared asset, log, and play-stats paths
+- a default enhanced-mode setup
+- several ready-to-use display layouts
+- shared pause, reset, quit, and quick-glance hotkeys
+- a pause menu with separate Standard Layouts and Old TV Layouts menus
 
-Quick Start includes two shared control behaviors available across games:
+## 1) Enhanced mode
 
-- **Pause + menu:** press `5 + lower-left action`  
-	- `C1_5 + C1_ACTION_LEFT` or `C2_5 + C2_ACTION_LEFT`
-	- This pauses gameplay and brings up the configured pause menu.
-
-- **Controller overlay:** press **lower-left + lower-right action** together  
-	- `C1_ACTION_LEFT + C1_ACTION_RIGHT` or `C2_ACTION_LEFT + C2_ACTION_RIGHT`
-	- This shows the temporary overlay while held, then hides it when released.
-
-## 1) Base mode
-
-Quick Start Base enables enhanced Sprint Boost features:
+Quick Start Base turns on Enhanced mode:
 
 ```toml
 boost_mode = "enhanced"
 ```
 
+This is what enables custom layouts, images, menus, text, leaderboards, and other display features.
+
 ## 2) Global variables
 
-Global variables create reusable paths so the rest of the config stays clean and easy to maintain.
+Global variables keep paths simple and reusable.
 
 ```toml
 [global_variables]
@@ -60,38 +56,56 @@ game_play_stats_path = "{usb_mount}/boosted/.play_stats/{game_file}.boostats.jso
 game_log_path = "{usb_mount}/boosted/.logs/{game_file}.log"
 ```
 
+Why this matters:
+
+- if you move your asset folder, you update it once here
+- the rest of the config can keep using short reusable references like `{gv.assets_images}`
+
 ## 3) Logging
 
-Logging is configured but off by default in this base profile.
+Logging is set up here, but it starts disabled.
 
 ```toml
 [logging]
 enabled = false
-level = "INFO"
+level = "DEBUG"
 path = "{gv.game_log_path}"
 ```
 
-## 4) jzintv flags
+Plain meaning:
 
-This base file applies a palette flag globally:
+- no log file is written unless you turn logging on
+- when you do turn it on, each game writes to its own log file
+
+## 4) Shared jzIntv flag
+
+This base config applies one shared palette file to all games in this folder tree:
 
 ```toml
 [jzintv.flags]
 "gfx-palette" = "{gv.assets_palettes}/sva2_palette.txt"
 ```
 
-## 5) Display defaults and layouts
+## 5) Display defaults
 
-The base display section sets shared defaults, then defines multiple layout choices.
-
-### Display defaults
+The base display section sets shared defaults used by all layouts.
 
 ```toml
 [display]
 background_color = "#313131"
+default_layout = "border_4x3"
 ```
 
-### Fullscreen 4:3 layout
+Important change from older examples:
+
+- the default layout is now `border_4x3`
+- so games start in a 4:3 view with a matching border by default, not plain fullscreen
+
+## 6) Standard layouts
+
+The base file includes a few general-purpose layouts that are useful across many games.
+
+### Fullscreen 4:3
 
 ```toml
 [[display.layouts.fullscreen.elements]]
@@ -103,7 +117,9 @@ height = 720
 aspect = "force_4x3"
 ```
 
-### Fullscreen 16:9 layout
+Use this when you want a clean, simple 4:3 game view.
+
+### Fullscreen 16:9
 
 ```toml
 [[display.layouts.fullscreen16x9.elements]]
@@ -115,9 +131,83 @@ width = "100%"
 aspect = "force_16x9"
 ```
 
-### Overlay + QR + game layout
+Use this when you want the game stretched to fill a widescreen layout.
+
+### 4:3 with border
+
+This is the current default layout.
 
 ```toml
+[[display.layouts.border_4x3.elements]]
+type = "game"
+x = "center"
+y = "center"
+width = 960
+height = 720
+aspect = "force_4x3"
+
+[display.layouts.border_4x3.elements.border]
+enabled = true
+mode = "fit"
+base_size = "7%"
+color = "game"
+center_on = "game_frame"
+left_adjust = 0
+right_adjust = 0
+top_adjust = 0
+bottom_adjust = 0
+```
+
+What the border does:
+
+- it adds extra space around the game picture
+- the border color follows the game’s current border color
+- this can make a plain game view feel less cramped and more intentional
+
+In practice, this is a good general default for games that do not have custom artwork yet.
+
+### Native 3x
+
+```toml
+[display.layouts.native_3x]
+enable_game_border_background_color = true
+
+[[display.layouts.native_3x.elements]]
+type = "game"
+x = "center"
+y = "center"
+width = 1100
+height = 680
+aspect = "integer_scale"
+alpha = 1.0
+```
+
+This layout keeps the game scaled in whole-number steps.
+
+Why you might use it:
+
+- it gives a sharper, more pixel-clean look
+- it avoids the slightly softer look that can happen with free scaling
+
+## 7) Overlay layouts
+
+### Left overlay + QR + game
+
+This layout puts the game on the right and uses the left side for artwork.
+
+```toml
+[display.layouts.left_overlays_right_game]
+enable_game_border_background_color = true
+
+[[display.layouts.left_overlays_right_game.elements]]
+type = "game"
+x = { anchor = "right" }
+y = "center"
+width = "75%"
+height = "100%"
+aspect = "force_4x3"
+alpha = 1.0
+
 [[display.layouts.left_overlays_right_game.elements]]
 type = "image"
 source = "{game_folder}/{game_file}_big_overlay.png"
@@ -127,15 +217,6 @@ y = { anchor = "top", offset = 30 }
 width = "100%"
 height = "100%"
 scaling = "none"
-alpha = 1.0
-
-[[display.layouts.left_overlays_right_game.elements]]
-type = "game"
-x = { anchor = "right" }
-y = "center"
-width = "75%"
-height = "100%"
-aspect = "force_4x3"
 alpha = 1.0
 
 [[display.layouts.left_overlays_right_game.elements]]
@@ -150,37 +231,16 @@ scaling = "fit"
 alpha = 1.0
 ```
 
-### Old TV layout
+This is useful when a game has:
 
-```toml
-[[display.layouts.old_tv.elements]]
-type = "game"
-x = { anchor = "center", offset = -75 }
-y = { anchor = "center", offset = -42 }
-width = "48%"
-height = "65%"
-aspect = "stretch"
-alpha = 1.0
+- control art
+- reference art
+- a QR code
+- extra game-specific help you want visible while playing
 
-[[display.layouts.old_tv.elements]]
-type = "image"
-source = "{gv.assets_images}/boolay_crt_tv.png"
-fallback = "none"
-x = "center"
-y = "center"
-width = "100%"
-height = "100%"
-scaling = "fit"
-alpha = 1.0
-```
+### Secondary quick-glance overlay
 
-### Secondary overlay layout
-
-This layout intentionally does **not** include a `game` element.
-
-It is an example of an overlay-only layout that can be shown on top of your normal game layouts.
-
-In this base setup, it is used for temporary overlay display via hotkeys and menu actions.
+This layout is overlay-only. It has no `game` element.
 
 ```toml
 [[display.layouts.secondary_layout_default.elements]]
@@ -195,15 +255,72 @@ scaling = "none"
 alpha = 1.0
 ```
 
-## 6) Input mapping
+This is meant for a temporary “hold to peek” overlay.
 
-Base input mapping is `default`, and reset is intentionally handled by hotkeys.
+## 8) Old TV layouts
 
-`C0_RESET` represents the Sprint Console’s physical reset button.
+The base config also includes several Old TV layouts.
 
-Setting `C0_RESET = false` means Sprint Boost does not pass that physical reset press straight through as a default reset action.
+We do not list every one here because they all follow the same general pattern and would make this page repetitive. In actual use, you reach them through the dedicated **Old TV Layouts** menu.
 
-Instead, Sprint Boost handles reset/quit behavior using the hotkey bindings defined later in this file.
+What they have in common:
+
+- a `game` element positioned inside the TV screen area
+- a `border` on the game element so the gameplay sits better inside the frame
+- a large TV artwork image on top
+- `enable_game_border_background_color = true` so the unused background matches the game better
+
+Here is one representative example:
+
+```toml
+[display.layouts."old_tv6"]
+enable_game_border_background_color = true
+
+[[display.layouts."old_tv6".elements]]
+type = "game"
+x = { anchor = "center", offset = 0 }
+y = { anchor = "center", offset = -1 }
+width = "48%"
+height = "75%"
+aspect = "force_4x3"
+alpha = 1.0
+
+[display.layouts.old_tv6.elements.border]
+enabled = true
+mode = "fit"
+base_size = "4%"
+color = "game"
+center_on = "game_frame"
+left_adjust = 0
+right_adjust = 0
+top_adjust = 0
+bottom_adjust = 0
+
+[[display.layouts."old_tv6".elements]]
+type = "image"
+source = "{gv.assets_images}/old_tvs/old_tv6.png"
+fallback = "none"
+x = 0
+y = 0
+width = "100%"
+height = "100%"
+scaling = "none"
+blend = "normal"
+alpha = 1.0
+transparent_region_optimization = { mode = "transparent_hole_split", alpha_threshold = 200 }
+```
+
+The important new idea here is `transparent_region_optimization`.
+
+Plain meaning:
+
+- the TV image has a large transparent middle where the gameplay shows through
+- Sprint Boost can optimize that kind of image so it is cheaper to draw
+- you usually do not need this for normal artwork, but it is very useful for bezel or TV-frame images with a large hole in the middle
+
+## 9) Input mapping
+
+The default input map starts here:
 
 ```toml
 [input]
@@ -211,194 +328,82 @@ mapping = "default"
 
 [input.maps.default]
 C0_RESET = false
-C1_ACTION_LEFT = { modify_key = "C1_5", modify_map_to = false} # don't send C1_ACTION_LEFT to game if C1_5 is pressed 
-C2_ACTION_LEFT = { modify_key = "C2_5", modify_map_to = false} # don't send C2_ACTION_LEFT to game if C2_5 is pressed
+C1_ACTION_LEFT = { modify_key = "C1_5", modify_map_to = false}
+C2_ACTION_LEFT = { modify_key = "C2_5", modify_map_to = false}
 ```
 
-It also includes an optional `run_and_gun` map that uses a controller remap technique: most Controller 1 keypad inputs are mapped to Controller 2 inputs.
+Plain meaning:
 
-This map is defined globally in this folder-level file for reuse, but it is **not active by default**.
+- the Sprint reset button is not passed straight through by default
+- reset and quit are handled by the hotkeys later in this file
+- the left action button is blocked from reaching the game when used as part of the pause combo
 
-It only takes effect when a specific game-level `boost.toml` explicitly assigns `input.mapping = "run_and_gun"`.
+The base file also includes a reusable `run_and_gun` map.
 
-```toml
-[input.maps.run_and_gun]
-C1_1 = "C2_1"
-C1_2 = "C2_2"
-C1_3 = "C2_3"
-C1_4 = "C2_4"
-C1_6 = "C2_6"
-C1_7 = "C2_7"
-C1_8 = "C2_8"
-C1_9 = "C2_9"
-C1_0 = "C2_0"
-C1_Clear = "C2_Clear"
-C1_Enter = "C2_Enter"
-C0_RESET = false
-```
+That map is not active by default. It only becomes active if a game-level config explicitly selects it.
 
-## 7) Hotkeys
+## 10) Shared hotkeys
 
-The base file defines hotkeys for quit/reset, pause, and temporary overlay display.
+### Pause and menu
 
-### C1 and C2 5 + top action: long press Quit, short press Reset
+Shared pause control:
 
-This combo uses press duration:
+- `C1_5 + C1_ACTION_LEFT`
+- `C2_5 + C2_ACTION_LEFT`
 
-- **Long press** (hold about 2.5 seconds): `QUIT`
-- **Short press** (release before 2.5 seconds): `RESET`
+This pauses the game and opens the pause menu.
 
-### C1/C2 5 + lower-right action: Pause toggle
+### Reset and quit
 
-These bindings pause gameplay on release. This is the shared quick-pause control used across games.
+Shared reset / quit control:
 
-```toml
-[[input.hotkeys.binding]]
-keys = ["C1_5", "C1_ACTION_TOP" ]
-on_press = { command = "emulator_command", value = "QUIT" }
-on_short_release = { command = "emulator_command", value = "RESET" }
-menu_enabled = true
-duration_ms = 2500
+- `C1_5 + C1_ACTION_TOP`
+- `C2_5 + C2_ACTION_TOP`
+- `C0_RESET`
 
-[[input.hotkeys.binding]]
-keys = ["C2_5", "C2_ACTION_TOP" ]
-on_press = { command = "emulator_command", value = "QUIT" }
-on_short_release = { command = "emulator_command", value = "RESET" }
-menu_enabled = true
-duration_ms = 2500
+Behavior:
 
-# Set Pause to keypad 5 + Action Left
-[[input.hotkeys.binding]]
-keys = ["C2_5", "C2_ACTION_LEFT" ]
-on_release = { command = "emulator_command", value = "PAUSE" } # Use on_release for pause
-menu_enabled = false
-duration_ms = 0
+- short release = `RESET`
+- long press = `QUIT`
 
-[[input.hotkeys.binding]]
-keys = ["C1_5", "C1_ACTION_LEFT" ]
-on_release = { command = "emulator_command", value = "PAUSE" } # Use on_release for pause
-menu_enabled = false
-duration_ms = 0
-```
+### Quick glance overlay
 
-### Hold both bottom action buttons: show temporary overlay
+Shared quick-glance control:
 
-These bindings display `secondary_layout_default` while held, then hide it when released.
+- `C1_ACTION_LEFT + C1_ACTION_RIGHT`
+- `C2_ACTION_LEFT + C2_ACTION_RIGHT`
 
-```toml
-[[input.hotkeys.binding]]
-keys = ["C1_ACTION_LEFT", "C1_ACTION_RIGHT" ]
-on_press = { command = "show_layout", layout = "secondary_layout_default" }
-on_release = { command = "hide_layout" }
-menu_enabled = true
-duration_ms = 0
+This shows `secondary_layout_default` while held, then hides it on release.
 
-[[input.hotkeys.binding]]
-keys = ["C2_ACTION_LEFT", "C2_ACTION_RIGHT" ]
-on_press = { command = "show_layout", layout = "secondary_layout_default" }
-on_release = { command = "hide_layout" }
-menu_enabled = true
-duration_ms = 0
-```
+## 11) Menus
 
-### Physical Sprint reset button: long press Quit, short press Reset
+The base config enables a pause menu and two layout submenus.
 
-This gives the console reset button dual behavior using press duration:
+### Pause menu
 
-- **Long press** (hold about 2.5 seconds): `QUIT`
-- **Short press** (release before 2.5 seconds): `RESET`
+The pause menu gives you:
 
-```toml
-[[input.hotkeys.binding]]
-keys = ["C0_RESET"]
-on_press = { command = "emulator_command", value = "QUIT" }
-on_short_release = { command = "emulator_command", value = "RESET" }
-menu_enabled = true
-duration_ms = 2500
-```
+- resume
+- reset
+- quit
+- Standard Layouts menu
+- Old TV Layouts menu
 
-## 8) Menu system
+### Standard Layouts menu
 
-The base file enables a pause menu and a display submenu with layout controls.
+This menu gives quick access to the main shared layouts:
 
-```toml
-[menu]
-on_pause = "pause"
+- Fullscreen 16:9
+- Fullscreen 4:3
+- Fullscreen 4:3 with Border
+- 4:3 with Overlay
+- Native 3x - 960x600
 
-[menu.style]
-header_color = "#000000"
-header_font_size = 50
-height = 0
-item_color = "#ffffff"
-item_font_size = 36
-line_gap = 20
-padding = 8
-panel_alpha = 220
-panel_border = true
-panel_border_alpha = 220
-panel_border_color = "#FFFFFF"
-panel_color = "#3c70aa"
-selected_item_color = "#FFFF66"
-show_panel = true
-slot_color = "#A0A0A0"
-width = 0
-x = "center"
-y = { anchor = "top", offset = 16 }
-```
+### Old TV Layouts menu
 
-Pause menu actions:
+This is a dedicated menu just for the TV-style layouts.
 
-```toml
-[menu.menus.pause]
-allow_directional_nav = true
-header = "Pause Menu"
-footer = "Press 'clear' to Hide/Show Menu"
-
-[menu.menus.pause.item1]
-label = "Resume Game"
-action = { command = "emulator_command", value = "PAUSE_OFF" }
-
-[menu.menus.pause.item2]
-label = "Reset Game"
-action = { command = "emulator_command", value = "RESET" }
-
-[menu.menus.pause.item3]
-label = "Quit Game"
-action = { command = "emulator_command", value = "QUIT" }
-
-[menu.menus.pause.item4]
-label = "Display"
-action = { command = "show_menu", menu = "display" }
-```
-
-Display menu actions:
-
-```toml
-[menu.menus.display]
-allow_directional_nav = true
-header = "Display"
-footer = "Press 'clear' to go back"
-
-[menu.menus.display.item1]
-label = "Toggle Secondary Overlay"
-action = { command = "toggle_layout", layout = "secondary_layout_default" }
-
-[menu.menus.display.item3]
-label = "Switch to 16:9 View"
-action = { command = "switch_layout", layout = "fullscreen16x9" }
-
-[menu.menus.display.item4]
-label = "Switch to 4:3 View"
-action = { command = "switch_layout", layout = "fullscreen" }
-
-[menu.menus.display.item5]
-label = "Switch to 4:3 with Overlay View"
-action = { command = "switch_layout", layout = "left_overlays_right_game" }
-
-[menu.menus.display.item6]
-label = "Switch to Old TV View"
-action = { command = "switch_layout", layout = "old_tv" }
-```
+That keeps the pause menu simpler while still making all the themed TV layouts easy to reach.
 
 ## Next step
 
