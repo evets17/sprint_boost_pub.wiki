@@ -19,6 +19,10 @@ Layout-level optional fields:
 - `background_color` (string, optional)
 	- `#RRGGBB` or `#RRGGBBAA`.
 	- If unset, uses global `display.background_color`.
+- `font_path` (string, optional)
+	- Default font for `type = "text"` and `type = "leaderboard"` in this layout.
+	- If unset, Sprint Boost falls back to `display.font_path`.
+	- Useful when one layout should have its own look without repeating the same font on every text element.
 - `enable_game_border_background_color` (bool, default `false`)
 	- When `true`, layout background follows game border color when available.
 	- Falls back to layout/global background color if game color is unavailable.
@@ -138,6 +142,58 @@ Border table fields:
 - `center_on` (string, default `game_frame`)
 	- `game_frame` or `bordered_frame`
 
+What the border is for:
+
+- It adds a colored frame around the gameplay inside the game element box.
+- This is useful when a layout would otherwise leave awkward empty space around the game.
+- It also helps TV-frame and bezel layouts look more intentional because the gameplay can sit inside a matching surround instead of a hard edge.
+
+How sizing works:
+
+- `base_size` sets the starting thickness for all four sides.
+- `left_adjust`, `right_adjust`, `top_adjust`, and `bottom_adjust` let you fine-tune each side after that.
+- A percent `base_size` uses the game element size, so border thickness scales with the layout.
+
+How centering works:
+
+- `center_on = "game_frame"` keeps the gameplay itself centered, then adds the border around it.
+- `center_on = "bordered_frame"` centers the full bordered result instead.
+- If left and right border sizes are different, these two settings can produce different visual placement.
+
+Border color choices:
+
+- `color = "game"` follows the current game border color.
+- `color = "display_background"` matches the layout background.
+- A hex color gives you a fixed custom frame color.
+
+Related layout option:
+
+- `enable_game_border_background_color = true` is layout-wide. It changes the layout background to follow the game border color.
+- That is separate from the game element `border` itself. You can use either one or both.
+
+Example:
+
+```toml
+[[display.layouts.with_border.elements]]
+type = "game"
+x = "center"
+y = "center"
+width = 960
+height = 720
+aspect = "force_4x3"
+
+[display.layouts.with_border.elements.border]
+enabled = true
+mode = "fit"
+base_size = "7%"
+color = "game"
+center_on = "game_frame"
+left_adjust = 0
+right_adjust = 0
+top_adjust = 0
+bottom_adjust = 0
+```
+
 ### `type = "image"`
 
 Draws an image file (overlay, frame, guide art, etc.).
@@ -200,11 +256,21 @@ transparent_region_optimization = { mode = "transparent_hole_split", min_hole_wi
 
 Draws text values (for example game info or tracked stats).
 
+Font fallback order:
+
+1. `display.layouts.<layout>.elements[].font_path`
+2. `display.layouts.<layout>.font_path`
+3. `display.font_path`
+4. Sprint Boost built-in default font search
+
 Properties:
 
 - `text` (string, required)
 	- Rendered label content.
 	- Supports substitutions (for example `{gi.score}`, `{ps.p1.score}`).
+- `font_path` (string, optional)
+	- If set, this text element uses that font.
+	- Use this when one label should stand out or needs a different typeface from the rest of the layout.
 - `color` (string, default `#FFFFFF`)
 	- `#RRGGBB` or `#RRGGBBAA`.
 - `size` (u32, default `24`)
@@ -212,9 +278,47 @@ Properties:
 - `align` (string, default `left`)
 	- `left`, `center`, `right`.
 
+Example:
+
+```toml
+[display]
+font_path = "{gv.assets_fonts}/Roboto-Regular.ttf"
+
+[display.layouts.score_panel]
+font_path = "{gv.assets_fonts}/Orbitron-SemiBold.ttf"
+
+[[display.layouts.score_panel.elements]]
+type = "text"
+text = "Score: {gi.score}"
+x = 20
+y = 620
+width = 260
+height = 70
+size = 42
+align = "center"
+
+[[display.layouts.score_panel.elements]]
+type = "text"
+text = "Bonus"
+font_path = "{gv.assets_fonts}/BebasNeue-Regular.ttf"
+x = 20
+y = 690
+width = 260
+height = 50
+size = 28
+align = "center"
+```
+
 ### `type = "leaderboard"`
 
 Draws leaderboard entries from play stats.
+
+Font fallback order is the same as `type = "text"`:
+
+1. leaderboard element `font_path`
+2. layout `font_path`
+3. `display.font_path`
+4. built-in default font search
 
 Properties:
 
@@ -225,6 +329,9 @@ Properties:
 - `header` (string, optional)
 	- Header label text.
 	- If blank, runtime uses `play_stat`.
+- `font_path` (string, optional)
+	- If set, this leaderboard uses that font for both the header and rows.
+	- Useful when a leaderboard should match a themed panel or have a more compact font than the rest of the layout.
 - `include_players` (array of strings, optional)
 	- Filters current-session overlay rows only.
 - `background_color` (string, default `#FFFFFF`)
@@ -289,8 +396,6 @@ y = { anchor = "bottom", offset = -20 }  # 20 px up from bottom edge
 Use anchor + offset when you want layouts that adapt cleanly to different display sizes.
 
 ## Sizing guide
-background_color = "#101010"
-enable_game_border_background_color = true
 
 Sizing controls how large each element is.
 
@@ -300,17 +405,6 @@ Sizing controls how large each element is.
 
 - Pixels (example: `width = 320`)
 - Percent (example: `width = "75%"`)
-
-[display.layouts.with_panel.elements.border]
-enabled = true
-mode = "fit"
-base_size = "10%"
-color = "game"
-center_on = "game_frame"
-left_adjust = 0
-right_adjust = 0
-top_adjust = 0
-bottom_adjust = 0
 
 ### Game element ratio guidance
 
