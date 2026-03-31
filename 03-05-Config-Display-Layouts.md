@@ -14,6 +14,15 @@ A layout is a named screen arrangement under:
 
 Each layout contains an ordered list of `elements` that Sprint Boost draws in order.
 
+Layout-level optional fields:
+
+- `background_color` (string, optional)
+	- `#RRGGBB` or `#RRGGBBAA`.
+	- If unset, uses global `display.background_color`.
+- `enable_game_border_background_color` (bool, default `false`)
+	- When `true`, layout background follows game border color when available.
+	- Falls back to layout/global background color if game color is unavailable.
+
 ## Basic layout example
 
 ```toml
@@ -114,6 +123,20 @@ Properties:
 - `aspect` (string, default `maintain`)
 	- Controls how the game framebuffer fits inside the element box.
 	- Common values: `maintain`, `stretch`, `force_4x3`, `force_16x9`, `integer_scale`.
+- `border` (table, optional)
+	- Only valid on `type = "game"`.
+	- If used under non-game element types, Sprint Boost warns and ignores it.
+
+Border table fields:
+
+- `enabled` (bool, default `false`)
+- `mode` (string, default `fit`; currently supported: `fit`)
+- `base_size` (pixels or percent string, default `0`)
+- `left_adjust`, `right_adjust`, `top_adjust`, `bottom_adjust` (i32, default `0`)
+- `color` (string, default `display_background`)
+	- `game`, `display_background`, or hex (`#RRGGBB` / `#RRGGBBAA`)
+- `center_on` (string, default `game_frame`)
+	- `game_frame` or `bordered_frame`
 
 ### `type = "image"`
 
@@ -131,6 +154,16 @@ Properties:
 	- `none`, `fit`, `fill`, `stretch`.
 - `blend` (string, default `normal`)
 	- `normal`, `multiply`, `add`, `overlay`.
+- `trim_transparent_edges` (bool or table, default disabled)
+	- `true` is shorthand for `{ alpha_threshold = 0 }`.
+	- Removes fully transparent outer rows and columns before drawing.
+	- `alpha_threshold > 0` is allowed, but lossy.
+- `transparent_region_optimization` (bool or table, default disabled)
+	- `true` is shorthand for `{ mode = "transparent_hole_split", min_hole_width = 192, min_hole_height = 128, alpha_threshold = 0 }`.
+	- Current supported mode: `transparent_hole_split`.
+	- Detects one large interior transparent rectangle and splits the image into 2 to 4 bounded pieces that reuse the same texture.
+	- `min_hole_width` / `min_hole_height` default to `192` / `128`.
+	- `alpha_threshold > 0` is allowed, but lossy.
 
 Supported image formats:
 
@@ -140,6 +173,28 @@ Supported image formats:
 Practical recommendation:
 
 - Prefer `PNG` for overlays/panels when possible.
+
+Transparent optimization notes:
+
+- Both features are opt-in; existing image behavior is unchanged unless enabled.
+- If both are enabled, Sprint Boost trims transparent edges first and then evaluates transparent-hole splitting on the trimmed bounds.
+- If no qualifying interior hole is found, Sprint Boost falls back to the normal single-image draw.
+- Layouts using either optimization automatically bypass `display.cache_static_layer` for that active base layout.
+
+Example:
+
+```toml
+[[display.layouts.old_tv.elements]]
+type = "image"
+source = "art/old_tv_bezel.png"
+x = 0
+y = 0
+width = "100%"
+height = "100%"
+scaling = "stretch"
+trim_transparent_edges = true
+transparent_region_optimization = { mode = "transparent_hole_split", min_hole_width = 192, min_hole_height = 128, alpha_threshold = 0 }
+```
 
 ### `type = "text"`
 
@@ -234,6 +289,8 @@ y = { anchor = "bottom", offset = -20 }  # 20 px up from bottom edge
 Use anchor + offset when you want layouts that adapt cleanly to different display sizes.
 
 ## Sizing guide
+background_color = "#101010"
+enable_game_border_background_color = true
 
 Sizing controls how large each element is.
 
@@ -243,6 +300,17 @@ Sizing controls how large each element is.
 
 - Pixels (example: `width = 320`)
 - Percent (example: `width = "75%"`)
+
+[display.layouts.with_panel.elements.border]
+enabled = true
+mode = "fit"
+base_size = "10%"
+color = "game"
+center_on = "game_frame"
+left_adjust = 0
+right_adjust = 0
+top_adjust = 0
+bottom_adjust = 0
 
 ### Game element ratio guidance
 
