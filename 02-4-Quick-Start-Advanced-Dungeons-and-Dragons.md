@@ -8,114 +8,212 @@ This page explains the game-level override used for Advanced Dungeons and Dragon
 
 ## What this example demonstrates
 
-This example highlights three important patterns:
+This example highlights the main ideas behind a more involved game-specific setup:
 
-- A custom game-specific layout (`adnd_portal`)
-- Using `game_info` to show useful in-game values outside the game view (arrow count)
-- Expanding the existing Display menu at game level
+- A game-specific default layout built around a custom screen design
+- A second alternate layout you can switch to from the menu
+- Using `game_info` to show live status art outside the game view
+- Using `play_stats` to remember major items you have found during the run
+- Adding game-specific layout choices into the shared layouts menu
 
-## Advanced Dungeons and Dragons game-level config
+## What this config is doing overall
+
+This game config is doing more than the simpler examples.
+
+Instead of only placing the game on screen, it builds a themed information layout around the game and updates that layout while you play.
+
+At a high level, it does five things:
+
+- switches this game to the `run_and_gun` input map
+- reads several live values from memory using `game_info`
+- tracks key item progress using `play_stats`
+- starts in a custom storyboard-style layout
+- adds menu entries so you can switch between storyboard view and portal view
+
+## Input mapping
+
+This game uses:
 
 ```toml
-# ------------Inputs: Map-------------
 input.mapping = "run_and_gun"
-
-# ------------- game info -------------
-[game_info.values.arrow_count]
-address = "0x01C9"
-decode = "u16"
-
-[game_info.values.lives]
-address = "0x01D2"
-decode = "u16"
-
-# ------------- Display -------------
-[display]
-default_layout = "adnd_portal"
-
-[display.layouts.adnd_portal]
-
-[[display.layouts.adnd_portal.elements]]
-type = "game"
-x = 185
-y = 110
-width = 854
-height = 480
-aspect = "force_16x9"
-alpha = 1.0
-
-[[display.layouts.adnd_portal.elements]]
-type = "image"
-source = "{gv.assets_images}/adnd/adnd_border.png"
-fallback = "none"
-x = 0
-y = 0
-width = 320
-height = 200
-scaling = "none"
-blend = "normal"
-alpha = 1.0
-
-[[display.layouts.adnd_portal.elements]]
-type = "image"
-source = "{gv.assets_images}/adnd/adnd_arrow_{gi:arrow_count}.png"
-fallback = "{gv.assets_images}/adnd/adnd_arrow_12plus.png"
-x = 390
-y = 40
-width = 320
-height = 64
-scaling = "none"
-blend = "normal"
-alpha = 1.0
-
-
-# -------------Menu-------------
-[menu.menus.display.item9]
-label = "Switch to Portal View"
-action = { command = "switch_layout", layout = "adnd_portal" }
 ```
 
-## Custom layout behavior
+That means the game is using the shared alternate control map defined in the base config instead of the default mapping.
 
-This game sets its own default layout:
+## Live values read from the game
 
-- `default_layout = "adnd_portal"`
+This config reads several values directly from memory through `game_info`.
+
+The important ones for the layout are:
+
+- `arrow_count`
+- `lives`
+- `difficulty`
+- `location`
+- `used_item`
+- `last_item`
+- `mountain_color`
+
+Some of these are also given labels.
+
+That matters because labeled values can be dropped straight into filenames. For example, Sprint Boost can build filenames like:
+
+- `loc_dungeon_blue_boat.png`
+- `loc_map_key_easy.png`
+
+This lets the layout swap artwork automatically as the game state changes.
+
+## Tracking major items with play stats
+
+This config also turns on `play_stats` and tracks when the player has found important items:
+
+- boat
+- axe
+- key
+- crown
+
+This is different from raw `game_info`.
+
+- `game_info` is the live state right now
+- `play_stats` lets the layout remember progress you made during the run
+
+That is useful here because the right side of the storyboard layout shows item panels based on whether those key items have been found.
+
+## Main layout: storyboard view
+
+The current default layout is:
+
+```toml
+[display]
+default_layout = "adnd_storyboard_layout"
+```
+
+This is the main “play with information around the edges” view.
 
 The layout combines:
 
-- a positioned game viewport
-- a themed border image
-- a dynamic arrow-aid image driven by `game_info`
+- a large centered game view
+- an asymmetric game border to make the frame sit better in the parchment design
+- a parchment-style image overlay with a transparent center
+- live arrow count artwork
+- live location artwork that changes based on where you are and what you are carrying
+- a lives panel
+- item progress panels for boat, axe, key, and crown
 
-## Using game_info for arrow count
+### Why the game border matters here
 
-Arrow count in this game is notoriously hard to track during play.
+This layout uses the game element border in a more deliberate way than the simpler examples.
 
-This config reads arrow count from memory and uses it in an image filename:
+The border is not just decoration. It helps the game image sit correctly inside the surrounding artwork.
 
-- `adnd_arrow_{gi:arrow_count}.png`
+In this layout:
 
-That allows Sprint Boost to show a matching arrow visual outside the game viewport.
+- the game is scaled with `aspect = "integer_scale"` for a cleaner pixel look
+- the border uses different right and bottom adjustments
+- `center_on = "bordered_frame"` means the full bordered result is what gets centered
 
-If an exact image file for the current count is not available, fallback is used:
+That combination gives the game area a slightly shifted framed look that matches the parchment presentation better than a plain centered rectangle would.
 
-- `adnd_arrow_12plus.png`
+## Dynamic artwork in the storyboard layout
 
-## Per-game menu expansion
+This is the key idea behind the layout: several image elements change automatically based on game state.
 
-This config adds a game-specific Display menu item:
+### Arrow count
 
-- `item9 = Switch to Portal View`
+The quiver art uses the live arrow count:
 
-It extends the existing shared menu from base config instead of replacing the whole menu.
+```toml
+source = "{gv.assets_images}/adnd/a_{gi.arrow_count}.png"
+fallback = "{gv.assets_images}/adnd/a_10plus.png"
+```
+
+This lets Sprint Boost show a matching arrow image while you play.
+
+### Location panel
+
+The location art is even more dynamic. It uses labeled values like location, mountain color, difficulty, and used item to choose the correct image.
+
+That means the layout can show a different panel for things like:
+
+- dungeon vs. map
+- different mountain colors
+- different carried items
+- different map difficulty views
+
+This is a good example of using filenames plus labels to avoid hard-coding lots of separate layout rules.
+
+### Lives and found items
+
+The layout also shows:
+
+- lives remaining
+- whether the boat has been found
+- whether the axe has been found
+- whether the key has been found
+- whether the crown has been found
+
+That gives the player a quick status board without covering the main gameplay area.
+
+## Transparent overlay optimization
+
+The parchment bezel image uses a large transparent middle so the gameplay can show through.
+
+That makes it a good candidate for:
+
+```toml
+trim_transparent_edges = true
+transparent_region_optimization = true
+```
+
+In simple terms, this helps Sprint Boost draw that kind of artwork more efficiently.
+
+## Alternate layout: portal view
+
+This game also keeps a second layout called `adnd_portal`.
+
+Portal view is simpler than the storyboard layout.
+
+It focuses on:
+
+- a styled game window
+- a themed frame image
+- the live arrow count display
+
+This gives the player a lighter alternate presentation while still keeping the most useful helper information.
+
+## Per-game menu additions
+
+This config adds two game-specific items to the shared Standard Layouts menu:
+
+```toml
+[menu.menus.standard_layouts.item8]
+label = "Storyboard View"
+action = { command = "switch_layout", layout = "adnd_storyboard_layout" }
+
+[menu.menus.standard_layouts.item9]
+label = "Portal View"
+action = { command = "switch_layout", layout = "adnd_portal" }
+```
+
+That extends the shared base menu instead of replacing it.
+
+So this game keeps all the normal shared layout options, then adds two AD&D-specific ones.
 
 > [!TIP]
-> When adding game-level menu items, start at `item9` and work downward (`item9`, `item8`, etc.).
-> This helps avoid collisions if core/base menu definitions add more lower-numbered items later.
+> When adding game-level menu items, start at `item9` and work downward (`item9`, `item8`, and so on).
+> That reduces the chance of colliding with future shared menu items added by the base config.
 
 ## Why this is useful
 
-This pattern is useful when a game needs a unique HUD-style aid and layout while still inheriting the shared Quick Start foundation.
+This example is useful because it shows how a game-specific config can become a real companion layout, not just a simple overlay.
+
+The main takeaways are:
+
+- use `game_info` for live values the game is not showing clearly enough
+- use `play_stats` for progress you want to remember during the run
+- use image filename substitutions and labels to swap themed art automatically
+- use multiple layouts when one game benefits from both a detailed view and a simpler alternate view
+- extend shared menus instead of replacing them
 
 ## Next step
 
