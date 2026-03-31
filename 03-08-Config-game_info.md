@@ -36,8 +36,10 @@ At a high level:
 1. You define a value key (example: `p1_lives`)
 2. You provide the game memory address where that value lives
 3. You choose how to decode the raw memory
-4. (Optional) you apply a transform for display-friendly value
-5. Sprint Boost exposes the value as `{gi.<key>}`
+4. (Optional) you extract packed bits from decoded value
+5. (Optional) you apply a transform for display-friendly value
+6. (Optional) you map numeric values to labels
+7. Sprint Boost exposes values as `{gi.<key>}` and `{gi_label.<key>}`
 
 ## Why known memory addresses are required
 
@@ -96,6 +98,63 @@ This is the full supported transform list:
 
 Transforms convert raw memory values into player-friendly display values.
 
+## Supported extract options
+
+Packed fields are supported through `extract` on each value.
+
+- `identity`: no extraction.
+- `bit_and`: bitmask with `value`.
+- `rshift`: right-shift by `value` bits.
+- `bit_slice`: extract `width` bits starting at `start`.
+
+Example:
+
+```toml
+[game_info.values.length]
+address = "0x0182"
+decode = "u16"
+[game_info.values.length.extract]
+op = "bit_and"
+value = 0x07
+[game_info.values.length.transform]
+op = "offset"
+value = 3
+```
+
+Equivalent `bit_slice` form:
+
+```toml
+[game_info.values.length.extract]
+op = "bit_slice"
+start = 0
+width = 3
+```
+
+## Labels mapping and `{gi_label.*}`
+
+You can map numeric game_info values to text labels:
+
+```toml
+[game_info.values.condition]
+address = "0x0182"
+decode = "u16"
+[game_info.values.condition.extract]
+op = "bit_and"
+value = 0x18
+
+[game_info.values.condition.labels]
+"0" = "dry"
+"8" = "turf"
+"16" = "mud"
+default = "unknown"
+```
+
+Token behavior:
+
+- `{gi.condition}` returns numeric value (`0`, `8`, `16`, ...)
+- `{gi_label.condition}` returns mapped label (`dry`, `turf`, `mud`, ...)
+- if no label key matches and `default` is not set, `{gi_label.condition}` resolves to `?`
+
 ## Derived values
 
 `game_info` can define derived values by combining base values.
@@ -153,6 +212,21 @@ scaling = "fit"
 alpha = 1.0
 ```
 
+Label-based asset example:
+
+```toml
+[[display.layouts.hud.elements]]
+type = "image"
+source = "{gv.assets_images}/track_{gi_label.condition}.png"
+fallback = "{gv.assets_images}/track_unknown.png"
+x = 20
+y = 180
+width = 140
+height = 48
+scaling = "fit"
+alpha = 1.0
+```
+
 ## Polling guidance
 
 - Default: `poll_ms = 1000`
@@ -174,6 +248,8 @@ In practice, game-level `game_info` is most common because memory addresses are 
 - Add more values incrementally.
 - Keep key names simple and stable (`p1_lives`, `p1_score`, `timer`).
 - Use derived values when games split one value across multiple addresses.
+- Use `{gi.<key>}` when numeric output is required (stats/math).
+- Use `{gi_label.<key>}` when label output is required (image/text naming).
 
 ## Next step
 
