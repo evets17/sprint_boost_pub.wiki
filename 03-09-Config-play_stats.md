@@ -135,6 +135,47 @@ Important reset setting:
 - `clear_stats_on_reset` controls whether tracked session values are cleared when reset is triggered through Sprint Boost reset flow.
 - In most cases, keeping this `true` (default) is best.
 
+Another useful pattern has started to show up in real game configs:
+
+- set `auto_save_reset = false`
+- set `clear_stats_on_reset = false`
+- let `session_triggers` handle the save and session restart instead
+
+This works well when both of these paths naturally return the game to the same title screen or menu:
+
+- starting a new game from inside the game
+- using reset
+
+In that kind of setup, one in-game trigger can often handle both cases more cleanly than separate reset-based behavior.
+
+High-level idea:
+
+- use the same session trigger for both "reset returned to title" and "the game naturally returned to title"
+- let that title-screen or menu transition be the thing that ends the run
+- if reset causes that transition, the save still happens right away, but through the session-trigger path
+- that means you often do not need separate reset auto-save or reset clear behavior
+
+Thunder Castle is a good example of this pattern. Its config uses a bool expression for `on_title_screen`, then lets a session trigger handle the rollover:
+
+```toml
+[play_stats]
+auto_save_reset = false
+clear_stats_on_reset = false
+
+[play_stats.session_triggers]
+auto_save = true
+
+[play_stats.session_triggers.back_to_menu]
+expression = { bool = "on_title_screen" }
+trigger = { mode = "changes_to", value = true }
+```
+
+In plain language, this means:
+
+- use the return-to-title moment as the single source of truth for ending the run
+- let reset reuse that same path when reset sends the game back to title
+- avoid split behavior where reset and in-game transitions try to manage sessions separately
+
 Reset caveat:
 
 - If a reset happens outside Sprint Boost control flow (for example through an emulator-side `kbdhackfile` reset hotkey), Sprint Boost does not reliably know a reset occurred.
@@ -163,6 +204,8 @@ What this does:
 - If `auto_save = true`, saves immediately when it fires.
 
 This is useful for games where the run ends inside the game itself instead of through a normal emulator reset.
+
+It is also useful for games where reset and "start new game" both lead back to the same title-screen state, because one session trigger can cover both flows.
 
 Common examples:
 
