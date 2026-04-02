@@ -228,6 +228,7 @@ Use these pages for each config system:
 - [[03 08 Config game_info]]
 - [[03 09 Config play_stats]]
 - [[03 10 Config cheats]]
+- [[03 11 Config Expressions]]
 
 ## Next step
 
