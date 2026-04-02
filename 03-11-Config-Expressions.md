@@ -140,15 +140,62 @@ This is most useful in `expression.string` definitions.
 
 Expressions can build on other expressions.
 
-Examples:
+Pitfall is a good real-world example of this.
+
+In Pitfall, Sprint Boost first turns each raw score digit into a usable number, then combines those digit expressions into one final score:
 
 ```toml
-{ expression.int = "score" }
-{ expression.bool = "has_started" }
-{ expression.string = "state_label" }
+[expression.int.score_ones]
+if = [
+  { eq = [{ game_info = "score_ones_raw" }, 0] },
+  0,
+  { div = [{ sub = [{ game_info = "score_ones_raw" }, 135] }, 8] }
+]
+
+[expression.int.score_tens]
+if = [
+  { eq = [{ game_info = "score_tens_raw" }, 0] },
+  0,
+  { div = [{ sub = [{ game_info = "score_tens_raw" }, 135] }, 8] }
+]
+
+[expression.int.score_hundreds]
+if = [
+  { eq = [{ game_info = "score_hundreds_raw" }, 0] },
+  0,
+  { div = [{ sub = [{ game_info = "score_hundreds_raw" }, 135] }, 8] }
+]
+
+[expression.int.score_thousands]
+if = [
+  { eq = [{ game_info = "score_thousands_raw" }, 0] },
+  0,
+  { div = [{ sub = [{ game_info = "score_thousands_raw" }, 135] }, 8] }
+]
+
+[expression.int.score_ten_thousands]
+if = [
+  { eq = [{ game_info = "score_ten_thousands_raw" }, 0] },
+  0,
+  { div = [{ sub = [{ game_info = "score_ten_thousands_raw" }, 135] }, 8] }
+]
+
+[expression.int.derived_score]
+sum = [
+  { expression.int = "score_ones" },
+  { mul = [{ expression.int = "score_tens" }, 10] },
+  { mul = [{ expression.int = "score_hundreds" }, 100] },
+  { mul = [{ expression.int = "score_thousands" }, 1000] },
+  { mul = [{ expression.int = "score_ten_thousands" }, 10000] }
+]
 ```
 
-This is what makes expressions reusable. You can define a value once and then use it in several places.
+In plain language, this means:
+- several smaller expressions clean up the individual digits
+- a final expression reuses those smaller expressions
+- the result is one `derived_score` value that other config sections can use
+
+This is what makes expressions reusable. You can define small building blocks once and then combine them into something more useful.
 
 ## Typed references
 
@@ -160,6 +207,87 @@ That means:
 - `expression.string` can only reference a string expression
 
 This keeps the config predictable and avoids mixing numbers, logic, and text in confusing ways.
+
+## Supported operators by result type
+
+Not every operator fits every expression type.
+
+This is the simplest way to think about it:
+- number expressions use math-style operators
+- boolean expressions use yes/no logic and comparisons
+- string expressions use text-building operators
+
+### Operators that produce `expression.int`
+
+Use these when the result should be a number:
+- `sum`
+- `sub`
+- `mul`
+- `div`
+- `mod`
+- `min`
+- `max`
+- `bit_and`
+- `bit_or`
+- `bit_xor`
+- `lshift`
+- `rshift`
+- `clamp`
+- `if`
+- `case`
+
+These are the main tools for:
+- score math
+- packed-value cleanup
+- range limiting
+- combining several raw values into one final number
+
+### Operators that produce `expression.bool`
+
+Use these when the result should be true or false:
+- `and`
+- `or`
+- `not`
+- `eq`
+- `neq`
+- `lt`
+- `lte`
+- `gt`
+- `gte`
+- `if`
+- `case`
+
+Practical guidance:
+- `eq` and `neq` are the most flexible comparison operators
+- `lt`, `lte`, `gt`, and `gte` are for numeric comparisons
+- `and`, `or`, and `not` are for combining simpler true/false rules into one reusable gate
+
+### Operators that produce `expression.string`
+
+Use these when the result should be text:
+- `concat`
+- `format`
+- `if`
+- `case`
+
+Practical guidance:
+- `concat` is the simple choice for joining pieces of text together
+- `format` is useful when you want to build a string from a template with named parts
+
+### Input forms that are not really "operators"
+
+Expressions can also be simple direct references instead of operator blocks.
+
+Examples:
+
+```toml
+{ game_info = "score" }
+{ gil = "state" }
+{ global_variable = "assets_images" }
+{ expression.int = "derived_score" }
+```
+
+These are not operators by themselves. They are direct inputs that your expressions can build on.
 
 ## Common expression building blocks
 
