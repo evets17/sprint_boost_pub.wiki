@@ -99,9 +99,9 @@ mode = "final"
 
 At a high level, that means:
 - use the score built by the expression system
-- keep the most recent valid score for the current run
+- keep the score for the current run as Sprint Boost tracks it
 
-The config also uses an update rule so the tracked score only updates while the derived score is above zero. This helps avoid replacing a real score with a title-screen or reset value.
+In the current Pitfall setup, score preservation is handled mainly by the save and reset behavior rather than by a special score-update rule.
 
 ## How the run gets saved
 
@@ -127,6 +127,24 @@ clear_stats_on_reset = false
 ```
 
 This tells Sprint Boost not to wipe the current tracked stats just because the emulator reset action happened. That is useful when you want Pitfall's own in-game transition to control when the score gets saved.
+
+The Pitfall example also uses a save condition:
+
+```toml
+[[play_stats.players.p1.save_conditions]]
+play_stat = "score"
+op = "gt"
+value = 1000
+```
+
+In plain language, that means:
+- only save runs where the tracked score is above 1000
+- ignore tiny or accidental runs
+
+Together, these settings give Pitfall a practical flow:
+- keep the tracked score in memory even if the emulator reset happens
+- wait for the game's own end-of-run transition
+- save only runs that reached a meaningful score
 
 ## Custom leaderboard display
 
