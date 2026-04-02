@@ -1,24 +1,35 @@
 # Quick Start: Pitfall
 
-This page explains the game-level override used for Pitfall.
+This page shows two useful ways to use a game-level Pitfall override.
+
+The short version:
+- `basic` mode is the simple option. It still honors `jzintv` settings in the file, such as palette changes.
+- `enhanced` mode turns on Sprint Boost features such as memory reading, expressions, play stats, and custom overlays.
 
 ## Config file used
 
 - `{usb_root}\boosted\Pitfall_boost.toml`
 
-## What this example demonstrates
+## Why Pitfall is a good example
 
-Pitfall is a simple example of overriding the base Quick Start behavior on a per-game basis.
+Pitfall is a good teaching example because it can be used in two stages:
 
-In `Quick Start: Base`, folder-level config uses `boost_mode = "enhanced"`.
+1. As a simple per-game override that only changes emulator behavior.
+2. As an enhanced setup that builds a usable score, saves play stats, and shows a custom high-score screen.
 
-For Pitfall, the game-level file switches that game to `basic` mode.
+That makes it a good model for people who want to start simple and then add more Sprint Boost features later.
 
-That means Pitfall uses basic Sprint Boost behavior instead of enhanced compositor/menu features.
+## Option 1: Basic mode
 
-In `basic` mode, Sprint Boost uses the standard `jzintv_sprint` emulator path, giving a play experience that is very close to base Sprint behavior (as if enhanced Sprint Boost features were not applied).
+If you set Pitfall to `basic`, Sprint Boost will use a more standard emulator-style setup for that game.
 
-## Pitfall game-level config
+In this mode, the file still honors `jzintv` settings such as flags, but it does not use enhanced Sprint Boost features like:
+- `game_info`
+- `expression`
+- `play_stats`
+- enhanced display overlays and leaderboards
+
+Example:
 
 ```toml
 boost_mode = "basic"
@@ -27,18 +38,121 @@ boost_mode = "basic"
 gfx-palette = "{gv.assets_palettes}/pf_palette.txt"
 ```
 
-## What changes for this game
+What this means in plain language:
+- Pitfall still gets its custom palette.
+- The game runs in the simpler, more traditional mode.
+- The rest of the advanced Pitfall-specific Sprint Boost features are ignored until you switch to `enhanced`.
 
-- Enhanced mode is disabled for Pitfall only.
-- Basic mode behavior is used for this game.
-- The standard `jzintv_sprint` emulator is used for this game.
-- A game-specific palette flag is applied.
+This is useful when you want to keep a game close to stock behavior while still applying a few emulator options.
 
-## Why this is useful
+## Option 2: Enhanced mode
 
-This pattern is useful when you want one game to use the standard emulation, while other games in the same `boosted` folder continue using enhanced features.
+If you change the file to `boost_mode = "enhanced"`, the rest of the Pitfall setup becomes active.
 
-"Turning off" enhanced mode this way should be used if a game does not function/perform properly when using "enhanced" mode.
+That is what unlocks the more "boosted" experience:
+- Sprint Boost can read live memory values from the game.
+- It can build a proper score from raw bytes.
+- It can keep track of score for play stats.
+- It can save that score when a run ends.
+- It can show a custom high-score overlay.
+
+At a high level, the file works like this:
+
+### Step 1: Read the raw score pieces
+
+Pitfall does not store score in a directly usable way.
+
+Instead, the config reads several memory values that represent the score digits:
+- ones
+- tens
+- hundreds
+- thousands
+- ten-thousands
+
+These are defined under `game_info`.
+
+You can think of `game_info` as: "read useful live values from the game so Sprint Boost can work with them."
+
+### Step 2: Turn those pieces into a real score
+
+Once the raw digit values are available, the config uses `expression` entries to turn them into something normal.
+
+This is the job of `expression.int.derived_score`.
+
+You can think of expressions as little helper rules:
+- first clean up each raw digit
+- then add the digits together into one final score
+
+That gives Sprint Boost a single score value it can actually use.
+
+## How play stats uses that score
+
+After the score is turned into a normal value, `play_stats` can track it.
+
+In this Pitfall example, the tracked score uses:
+
+```toml
+[play_stats.players.p1.tracked.score]
+expression = { int = "derived_score" }
+mode = "final"
+```
+
+At a high level, that means:
+- use the score built by the expression system
+- keep the most recent valid score for the current run
+
+The config also uses an update rule so the tracked score only updates while the derived score is above zero. This helps avoid replacing a real score with a title-screen or reset value.
+
+## How the run gets saved
+
+Pitfall also defines a session trigger:
+
+```toml
+[play_stats.session_triggers.game_over]
+game_info = "game_state"
+trigger = { mode = "changes_to", value = 0 }
+```
+
+In plain language, that means:
+- watch the Pitfall game state
+- when it changes to the value used for the start screen / game over transition
+- treat that as the end of the current play session
+
+Because `play_stats.session_triggers.auto_save = true`, Sprint Boost can save the current run automatically when that transition happens.
+
+The setting below is also important:
+
+```toml
+clear_stats_on_reset = false
+```
+
+This tells Sprint Boost not to wipe the current tracked stats just because the emulator reset action happened. That is useful when you want Pitfall's own in-game transition to control when the score gets saved.
+
+## Custom leaderboard display
+
+The Pitfall example also includes a simple custom overlay with:
+- a background image
+- a leaderboard that reads from the saved `score` play stat
+
+This makes Pitfall a nice example of how enhanced mode can connect three pieces together:
+- live game data
+- score building through expressions
+- saved history shown back to the player
+
+## Recommended way to read this example
+
+If you are new to Sprint Boost, read the Pitfall file in this order:
+
+1. `boost_mode`
+2. `jzintv.flags`
+3. `game_info`
+4. `expression`
+5. `play_stats`
+6. `display`
+
+That gives a simple mental model:
+- basic mode = use only the emulator-related settings in the file
+- enhanced mode = let Sprint Boost read game state, build helpful values, track stats, and show them
 
 ## Next step
 
