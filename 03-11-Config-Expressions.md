@@ -413,7 +413,7 @@ value = true
 
 That lets you save only when a reusable condition is true.
 
-Session triggers can also watch `expression.int` values when that is the best signal for an end-of-run or state change.
+Session triggers can also watch `expression.int` or `expression.bool` values when those are the best signal for an end-of-run or state change.
 
 ## How expressions relate to display
 
