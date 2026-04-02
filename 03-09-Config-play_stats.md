@@ -10,14 +10,16 @@ A common first use is high scores, but `play_stats` is not limited to high score
 
 ## More than high scores
 
-`play_stats` can track any value sourced from `game_info`, including:
+`play_stats` can track any value sourced from `game_info` or from `expression`, including:
 
 - score
 - lives-related counters
 - items collected/used
 - custom game-specific counters
+- derived values built from several live values
+- reusable true/false state checks used for save logic
 
-If it can be represented through `game_info`, it can usually be tracked by `play_stats`.
+If it can be represented through `game_info` directly, or built from `game_info` through expressions, it can usually be used by `play_stats`.
 
 ## Why play_stats matters
 
@@ -58,6 +60,34 @@ What this does:
 - Enables play-stats tracking
 - Saves to a persistent stats file
 - Tracks P1 score using `game_info = "p1_score"`
+
+## play_stats and expressions
+
+Expressions are often the easiest way to make `play_stats` useful.
+
+This is especially true when the game does not store a player-friendly value directly.
+
+Common examples:
+
+- build one real score from several raw score digits
+- create a reusable `game_over` flag
+- create a reusable `in_game` or `on_title_screen` flag
+
+High-level rule of thumb:
+
+- use `game_info` to read raw live values
+- use `expression` to clean up or combine those values
+- use `play_stats` to track, save, and display the result
+
+Example using an expression as the tracked value:
+
+```toml
+[play_stats.players.p1.tracked.score]
+expression = { int = "derived_score" }
+mode = "final"
+```
+
+This means Sprint Boost is not tracking a raw memory value directly. It is tracking a score that was already built somewhere else in the config.
 
 ## Players and labels
 
@@ -132,6 +162,37 @@ What this does:
 - Starts a new play-stats session so the next run begins fresh.
 - If `auto_save = true`, saves immediately when it fires.
 
+This is useful for games where the run ends inside the game itself instead of through a normal emulator reset.
+
+Common examples:
+
+- game over screen
+- return to title screen
+- back to menu after both players are dead
+- level or round boundaries when you want each segment saved separately
+
+Session triggers can watch:
+
+- a `game_info` value
+- an `expression.int` value
+- an `expression.bool` value
+
+That makes expressions especially helpful when the game-over signal is not stored as one clean memory value.
+
+Example using a bool expression:
+
+```toml
+[play_stats.session_triggers.back_to_menu]
+expression = { bool = "on_title_screen" }
+trigger = { mode = "changes_to", value = true }
+```
+
+In plain language, that means:
+
+- watch a reusable true/false expression
+- when it changes from false to true
+- treat that as the end of the current run
+
 Optional conditions:
 
 ```toml
@@ -143,10 +204,13 @@ value = 0
 
 In plain terms, the trigger only fires when all conditions are true at that moment.
 
+This lets you keep the watched trigger simple, then add extra checks only when needed.
+
 Practical notes:
 
 - `changes_to` is edge-based: first observed value does not fire.
 - The watched value must leave the target and come back before the same trigger can fire again.
+- If `auto_save = true`, Sprint Boost saves the current session before it starts the next one.
 
 ## Tracked modes (full supported list)
 
@@ -192,6 +256,9 @@ Each condition uses one source:
 
 - `game_info = "..."` checks a live `game_info` value.
 - `play_stat = "..."` checks that player's tracked play-stats value.
+- `expression = { int = "..." }` checks a numeric expression.
+- `expression = { bool = "..." }` checks a true/false expression.
+- `expression = { string = "..." }` checks a text expression.
 
 Use one source per condition entry (do not combine both in the same entry).
 
@@ -215,6 +282,17 @@ value = 0
 
 Meaning: only save when the tracked `score` stat is greater than 0.
 
+Example using a bool expression:
+
+```toml
+[[play_stats.players.p1.save_conditions]]
+expression = { bool = "has_started" }
+op = "eq"
+value = true
+```
+
+Meaning: only save when the reusable `has_started` expression says the run really began.
+
 ## Update conditions (optional)
 
 Use `update_conditions` to update a stat only when a condition is true (for example active player checks in 2-player games).
@@ -229,6 +307,8 @@ game_info = "active_player"
 op = "eq"
 value = 1
 ```
+
+Like save conditions, update conditions can also use expressions when that reads more naturally than repeating raw memory checks.
 
 ## Realtime display usage
 
