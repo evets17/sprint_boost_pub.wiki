@@ -46,13 +46,13 @@ Treasure of Tarmin uses frequent `game_info` updates:
 
 ```toml
 [game_info]
-poll_ms = 250
+poll_ms = 1000
 ```
 
 Why this matters here:
 
-- the HUD is showing equipment, combat, supplies, and treasure in near real time
-- a slower polling rate would make the custom HUD feel sluggish
+- the HUD is showing equipment, combat, supplies, and treasure in near real time (but ok if it isn't immediate)
+- a higher polling rate can negatively impact performance
 
 This is a good fit for HUD-heavy profiles where the display is reacting constantly to what the player is doing.
 
@@ -260,33 +260,6 @@ This is a cleaner user model:
 
 - HUD View for normal play
 - Field Guide View for reference-heavy play
-
-## 8) Input experimentation is happening here too
-
-This config also shows a newer input idea that is worth calling out.
-
-Instead of only toggling overlays with controller 2 keypad keys, the current file includes hotkeys that use controller 2 action combinations to offset item-related values:
-
-```toml
-[[input.hotkeys.binding]]
-keys = ["C2_1", "C2_ACTION_LEFT"]
-
-[input.hotkeys.binding.on_press]
-command = "offset_game_info"
-game_info = "item_right_hand"
-value = 1
-min_value = 4
-max_value = 177
-```
-
-This is different from the earlier version of the profile.
-
-Why it matters conceptually:
-
-- it shows that game-specific profiles can move beyond simple layout toggles
-- it demonstrates that Sprint Boost hotkeys can be used for targeted state adjustment workflows when that fits the game or testing need
-
-The older keypad-based field-guide toggles are still present in the file as commented examples, which also makes this profile a useful reference for evolving a design over time instead of treating the first version as permanent.
 
 ## Why this is useful
 
