@@ -29,6 +29,8 @@ At a high level, this base file provides:
 - shared asset, log, and play-stats paths
 - a default enhanced-mode setup
 - several ready-to-use display layouts
+- a built-in screensaver that can pause the game after inactivity
+- a built-in manual viewer layout for per-game manual pages
 - shared pause, reset, quit, and quick-glance hotkeys
 - a pause menu with separate Standard Layouts and Old TV Layouts menus
 
@@ -101,7 +103,34 @@ Important change from older examples:
 - the default layout is now `border_4x3`
 - so games start in a 4:3 view with a matching border by default, not plain fullscreen
 
-## 6) Standard layouts
+## 6) Screensaver
+
+The base file now includes a screensaver configuration:
+
+```toml
+[display.screensaver]
+enabled = true
+inactive_seconds = 30
+layout = "screensaver_layout"
+pause_emulation = false
+drift_pixels_per_second = 24
+background_color = "#000000"
+```
+
+Plain meaning:
+
+- if the cabinet sits idle for 30 seconds, Sprint Boost switches to a screensaver layout
+- the screensaver uses a black background so the normal layout does not stay visible behind it
+- the screensaver image drifts slowly instead of staying fixed in one spot
+- this base setup does not pause the emulator when the screensaver starts
+
+Why this is useful:
+
+- it gives the system a cleaner idle state
+- it helps avoid leaving a busy gameplay screen sitting up when nobody is playing
+- it gives you a built-in attract-style mode without needing a separate per-game setup
+
+## 7) Standard layouts
 
 The base file includes a few general-purpose layouts that are useful across many games.
 
@@ -149,11 +178,11 @@ aspect = "force_4x3"
 [display.layouts.border_4x3.elements.border]
 enabled = true
 mode = "fit"
-base_size = "7%"
+base_size = 42
 color = "game"
 center_on = "game_frame"
-left_adjust = 0
-right_adjust = 0
+left_adjust = 14
+right_adjust = 14
 top_adjust = 0
 bottom_adjust = 0
 ```
@@ -163,6 +192,7 @@ What the border does:
 - it adds extra space around the game picture
 - the border color follows the game’s current border color
 - this can make a plain game view feel less cramped and more intentional
+- the border size is now explicit in pixels instead of percent-based, which helps make the result more stable and predictable
 
 In practice, this is a good general default for games that do not have custom artwork yet.
 
@@ -189,7 +219,7 @@ Why you might use it:
 - it gives a sharper, more pixel-clean look
 - it avoids the slightly softer look that can happen with free scaling
 
-## 7) Overlay layouts
+## 8) Overlay layouts
 
 ### Left overlay + QR + game
 
@@ -257,7 +287,48 @@ alpha = 1.0
 
 This is meant for a temporary “hold to peek” overlay.
 
-## 8) Old TV layouts
+## 9) Manual viewer
+
+The base file now includes a ready-to-use manual viewer layout:
+
+```toml
+[display.layouts.layout_manual]
+background_color = "#101820"
+pause_on_enter = { enabled = true, resume_on_exit = false, hide_pause_menu = true }
+default_focus_element = "manual_pages"
+
+[[display.layouts.layout_manual.elements]]
+type = "image_viewer"
+id = "manual_pages"
+x = { anchor = "center", offset = 0 }
+y = { anchor = "center", offset = 0 }
+width = 1000
+height = 720
+source_folder = "{gv.manual_path}"
+source_order = "natural"
+source_filters = [
+	{ op = "exclude", pattern = "_*" }
+]
+background_color = "#000000"
+wrap_navigation = true
+```
+
+Plain meaning:
+
+- Sprint Boost looks in your shared manual folder for images to show
+- files starting with `_` are skipped, which is useful for helper images or pages you do not want in the normal browsing flow
+- the manual opens in its own focused layout with a dark background
+- page order follows natural filename order, which is usually what you want for numbered manual pages
+
+Why this is useful:
+
+- you can ship one manual folder structure and reuse it across games
+- players can open reference material without leaving the game environment
+- you do not need a custom per-game viewer layout just to get basic manual support
+
+The base file also adds left and right guide art around the manual viewer so it feels more like a finished screen than a raw image browser.
+
+## 10) Old TV layouts
 
 The base config also includes several Old TV layouts.
 
@@ -318,7 +389,7 @@ Plain meaning:
 - Sprint Boost can optimize that kind of image so it is cheaper to draw
 - you usually do not need this for normal artwork, but it is very useful for bezel or TV-frame images with a large hole in the middle
 
-## 9) Input mapping
+## 11) Input mapping
 
 The default input map starts here:
 
@@ -342,7 +413,7 @@ The base file also includes a reusable `run_and_gun` map.
 
 That map is not active by default. It only becomes active if a game-level config explicitly selects it.
 
-## 10) Shared hotkeys
+## 12) Shared hotkeys
 
 ### Pause and menu
 
@@ -375,7 +446,21 @@ Shared quick-glance control:
 
 This shows `secondary_layout_default` while held, then hides it on release.
 
-## 11) Menus
+### Manual viewer controls
+
+The base file also includes shared manual-viewer controls for both controllers.
+
+Plain meaning:
+
+- left and right action buttons move between pages
+- the number pad directions pan around zoomed manual pages
+- `1` and `3` zoom in and out
+- `0` resets the view
+- `Enter` closes the manual viewer
+
+The pause menu also includes an **Open/Close Manual** item, so users do not have to memorize the layout name.
+
+## 13) Menus
 
 The base config enables a pause menu and two layout submenus.
 
@@ -388,6 +473,8 @@ The pause menu gives you:
 - quit
 - Standard Layouts menu
 - Old TV Layouts menu
+- Open/Close Manual
+- Screensaver
 
 ### Standard Layouts menu
 
