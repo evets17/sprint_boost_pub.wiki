@@ -252,6 +252,136 @@ trim_transparent_edges = true
 transparent_region_optimization = { mode = "transparent_hole_split", min_hole_width = 192, min_hole_height = 128, alpha_threshold = 0 }
 ```
 
+### `type = "image_viewer"`
+
+Draws an interactive image viewer inside the layout.
+
+This is useful for:
+
+- manuals
+- reference pages
+- move lists
+- map sheets
+- artwork collections you want to browse at runtime
+
+Common idea:
+
+- `type = "image"` is for one fixed image
+- `type = "image_viewer"` is for a browsable set of images
+
+Properties:
+
+- `id` (string, optional)
+	- Needed when you want to target this viewer from `default_focus_element` or image-viewer hotkey commands.
+- `source_folder` (string, optional)
+	- Loads supported image files from a folder.
+	- Supports substitutions such as `{gv.manual_path}` or `{game_folder}`.
+- `source_list` (array of strings, default `[]`)
+	- Adds explicit image paths to the viewer.
+	- Useful when you want to include a shared cover page or a file outside the normal folder.
+- `source_filters` (array of tables, default `[]`)
+	- Filters files found through `source_folder`.
+	- Each filter has:
+		- `op` = `include` or `exclude`
+		- `pattern` = basename wildcard match using `*` and `?`
+- `source_order` (string, default `alphabetical`)
+	- `alphabetical`, `natural`, `random`
+- `scaling` (string, default `fit`)
+	- `none`, `fit`, `fill`, `stretch`
+- `sampling` (string, default `linear`)
+	- `linear` or `nearest`
+- `background_color` (string, optional)
+	- Fills the viewer box behind the image.
+- `wrap_navigation` (bool, default `true`)
+	- If `true`, moving past the last image wraps to the first, and vice versa.
+- `input_when_focused` (string, default `suppress_handled`)
+	- `suppress_handled`, `suppress_all`, `passthrough`
+- `zoom` (bool or table, default enabled)
+	- `true` is shorthand for enabled.
+	- Table fields:
+		- `enabled`
+		- `min`
+		- `max`
+		- `step`
+- `pan` (bool or table, default enabled)
+	- `true` is shorthand for enabled.
+	- Table field:
+		- `enabled`
+- `focus_indicator` (bool or table, default enabled)
+	- `true` is shorthand for enabled.
+	- Table fields:
+		- `enabled`
+		- `color`
+		- `thickness`
+
+How source loading works:
+
+- `source_folder` and `source_list` are additive.
+- Files from `source_folder` can be filtered by `source_filters`.
+- `source_list` is always explicit and is not filtered by `source_filters`.
+
+How `source_filters` works:
+
+- If you use one or more `include` filters, a file must match at least one include filter to be kept.
+- Any `exclude` filter removes a file even if it matched an include filter.
+- Matching uses the file name only, not the full path.
+
+Practical use cases:
+
+- `source_filters = [{ op = "exclude", pattern = "_*" }]`
+	- skip helper files whose names start with `_`
+- `source_filters = [{ op = "include", pattern = "{game_file}*" }]`
+	- include only manual pages for the current game
+
+Supported image formats:
+
+- `PNG`
+- `JPEG` / `JPG`
+
+Practical recommendations:
+
+- `source_order = "natural"` is usually the best first choice for numbered manual pages.
+- `sampling = "nearest"` is a good first thing to try if text looks too soft.
+- Use `background_color = "#000000"` when you want the viewer area to feel clean and self-contained.
+- Give the viewer an `id` if you plan to drive it with hotkeys.
+
+Interaction notes:
+
+- The viewer keeps its current page and zoom state during the current runtime session.
+- Focus is runtime state. If the viewer is hidden, focus is cleared.
+- Viewer commands such as next/previous page, pan, zoom, and reset view target a specific viewer `id`.
+
+Example:
+
+```toml
+[display.layouts.manual_overlay]
+background_color = "#101820"
+pause_on_enter = { enabled = true, resume_on_exit = false, hide_pause_menu = true }
+default_focus_element = "pages"
+
+[[display.layouts.manual_overlay.elements]]
+type = "image_viewer"
+id = "pages"
+x = { anchor = "center", offset = 0 }
+y = { anchor = "center", offset = 0 }
+width = "90%"
+height = "85%"
+source_folder = "manuals/sprint"
+source_list = ["manuals/shared/cover.png"]
+source_filters = [
+	{ op = "include", pattern = "{game_file}*" },
+	{ op = "exclude", pattern = "_*" }
+]
+source_order = "natural"
+sampling = "nearest"
+background_color = "#000000"
+wrap_navigation = true
+input_when_focused = "suppress_handled"
+zoom = { enabled = true, min = 1.0, max = 4.0, step = 0.25 }
+pan = true
+focus_indicator = { enabled = true, color = "#FFD54A", thickness = 3 }
+```
+
 ### `type = "text"`
 
 Draws text values (for example game info or tracked stats).
