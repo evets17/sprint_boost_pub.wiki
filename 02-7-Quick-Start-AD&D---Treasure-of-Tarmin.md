@@ -40,7 +40,7 @@ What this does:
 
 This is a good example of a profile that wants to feel like its own package rather than just a lightly customized base setup.
 
-## 2) Faster live memory polling
+## 2) Live memory polling
 
 Treasure of Tarmin uses frequent `game_info` updates:
 
