@@ -131,6 +131,58 @@ Properties:
 	- Only valid on `type = "game"`.
 	- If used under non-game element types, Sprint Boost warns and ignores it.
 
+How `aspect` works:
+
+- The game element gives Sprint Boost a box to draw into.
+- `aspect` decides how the game picture fits inside that box.
+- In practice, this controls whether the picture keeps its normal shape, stretches, or snaps to cleaner whole-number scaling.
+
+Aspect modes:
+
+- `maintain`
+	- Keeps the game’s native aspect ratio.
+	- Sprint Boost scales the game as large as it can inside the element box without distorting it.
+	- This is the safest general-purpose choice when you want the game to keep its original shape.
+	- Use this when you want the game to look natural but do not need to force it into a specific presentation ratio.
+
+- `stretch`
+	- Fills the entire element box exactly.
+	- Does not preserve the original aspect ratio.
+	- This can make the game appear wider, taller, or generally distorted if the box shape does not match the game shape.
+	- Use this only when full-box coverage matters more than correct proportions.
+
+- `force_4x3`
+	- Forces the visible game result to fit a `4:3` shape inside the element box.
+	- This is the most common choice for Intellivision layouts.
+	- If your layout box is larger or wider than `4:3`, Sprint Boost centers a `4:3` game region inside it.
+	- Use this when you want a predictable classic-TV style game presentation.
+
+- `force_16x9`
+	- Forces the visible game result to fit a `16:9` shape inside the element box.
+	- This is useful for intentionally widescreen presentation styles.
+	- It is less common for traditional Intellivision-style display, but can work for stylized or modern layouts.
+	- Use this when your goal is a full widescreen presentation rather than classic proportions.
+
+- `integer_scale`
+	- Scales the game only in whole-number steps.
+	- This usually gives a cleaner, more pixel-stable look because Sprint Boost avoids fractional scaling.
+	- It may leave more unused space inside the element box because it will not stretch to fill every last pixel.
+	- Use this when sharpness and pixel consistency matter more than filling the available area.
+
+Quick guidance:
+
+- Use `force_4x3` for most standard gameplay layouts.
+- Use `integer_scale` when you want the crispest, most pixel-clean result.
+- Use `maintain` when you want to preserve the natural game shape without forcing a specific presentation ratio.
+- Use `stretch` only when distortion is acceptable.
+- Use `force_16x9` only when the layout is intentionally designed around widescreen presentation.
+
+Practical examples:
+
+- A centered main gameplay layout usually wants `force_4x3`.
+- A pixel-focused layout such as a native-scale or sharp HUD view often wants `integer_scale`.
+- A full-screen themed background layout that must fill a widescreen area may choose `force_16x9` or `stretch`, depending on whether distortion is acceptable.
+
 Border table fields:
 
 - `enabled` (bool, default `false`)
