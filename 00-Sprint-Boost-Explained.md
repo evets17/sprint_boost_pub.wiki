@@ -18,7 +18,7 @@ Sprint Boost configurations allow for the following:
 
 # How Does It Work?
 Sprint Boost is a program that is loaded on your Sprint, using the standard update.zip process, that either passes on the to the built in Sprint emulator or "takes over" to allow for options outlined above.
-Spring Boost can be configured to run in three modes (all Sprint Boost configurations can be configured at the folder or per game level):
+Sprint Boost can be configured to run in three modes (all Sprint Boost configurations can be configured at the folder or per game level):
 
 * boost_mode off (default) = this is a pass-through mode that just forwards to standard Sprint emulator.  
 * boost_mode basic = this adds logging and jzintv flag setting and also passes game play to the standard Sprint emulator.
